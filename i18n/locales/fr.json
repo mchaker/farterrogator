@@ -1,52 +1,40 @@
 {
   "app": {
     "title": "Farterrogator",
-    "subtitle": "Interrogateur d'images IA",
     "copyright": "Farterrogator © {{year}} Fartcore. Tous droits réservés. Les modèles ne sont pas la propriété de Fartcore et sont fournis gratuitement.",
     "logoAlt": "Logo Farterrogator",
-    "modelsNotice": "Nouveau : plusieurs modèles de tagging sont désormais disponibles ! Choisissez-en un dans les réglages.",
     "madeBy": "créé par <mooshieblob>mooshieblob</mooshieblob> et <ashtaka>ashtaka</ashtaka>"
   },
   "common": {
-    "close": "Fermer",
     "changeLanguage": "Changer de langue",
     "languageSelection": "Sélection de la langue"
   },
-  "header": {
-    "whatIsThis": "Qu'est-ce que c'est ?",
-    "poweredBy": "Modèle : {{model}}",
-    "nothingYet": "Aucun"
-  },
   "upload": {
     "inputImage": "Image d'entrée",
-    "dragDrop": "Glissez-déposez une image ici, ou cliquez pour sélectionner",
+    "dragDrop": "Déposez des images ou cliquez pour parcourir",
     "dropHere": "Déposez les fichiers ici",
-    "supports": "Prend en charge PNG, JPG, WEBP, GIF",
-    "supportsArchives": "(+ ZIP, TAR)",
     "clear": "Retirer l'image",
     "interrogate": "Interroger",
     "previewAlt": "Aperçu de l'image téléversée",
     "filesSelected": "{{num}} fichiers sélectionnés",
-    "batchReady": "Prêt pour le traitement par lots"
+    "formats": "PNG · JPG · WEBP · GIF · ZIP · TAR"
   },
   "results": {
     "title": "Résultat de l'analyse",
-    "ready": "Prêt à interroger",
-    "readySub": "Téléversez une image pour commencer le tagging",
+    "ready": "Déposez une image pour tagger",
     "failed": "Échec de l'analyse",
-    "troubleshoot": "Dépannage :",
-    "troubleshootTagger": "Vérifiez que le tagger est accessible à {{endpoint}}",
+    "troubleshootTagger": "Vérifiez que {{endpoint}} est accessible.",
     "processing": "Traitement...",
     "analyzing": "Analyse...",
     "technicalTags": "Tags",
-    "noTags": "Aucun tag trouvé au seuil actuel.",
+    "noTags": "Aucun tag au-dessus du seuil",
     "copyAll": "Tout copier",
-    "copied": "Copié !",
+    "copied": "Copié",
     "copiedItem": "Copié : {{item}}",
     "naiReady": "NAI Ready",
     "downloadNai": "Télécharger avec les tags intégrés",
-    "tagsCopied": "Tous les tags copiés dans le presse-papiers !",
-    "embedFailed": "Échec de la création de l'image NAI Ready.",
+    "tagsCopied": "Tags copiés",
+    "embedFailed": "Impossible d'intégrer les tags dans le PNG.",
     "score": "Score",
     "batchResults": "Résultats par lots",
     "artistSimilarity": "Similarité d'artiste",
@@ -57,7 +45,8 @@
     "openArtistOnDanbooru": "Ouvrir {{artist}} sur Danbooru",
     "useSafebooru": "Utiliser Safebooru",
     "openOnSafebooru": "Ouvrir sur Safebooru",
-    "openArtistOnSafebooru": "Ouvrir {{artist}} sur Safebooru"
+    "openArtistOnSafebooru": "Ouvrir {{artist}} sur Safebooru",
+    "copyTags": "Copier les tags"
   },
   "status": {
     "starting": "Démarrage...",
@@ -65,7 +54,6 @@
     "done": "Terminé"
   },
   "settings": {
-    "title": "Paramètres",
     "thresholds": "Seuils",
     "outputSettings": "Sortie",
     "topK": "Top K tags",
@@ -82,7 +70,6 @@
     "backend": {
       "model": "Modèle de tagging",
       "baseUrl": "URL de l'API",
-      "baseUrlHint": "URL de l'endpoint API, ex. https://localtagger.gpu.garden ou http://localhost:8000",
       "families": {
         "pixai": "PixAI",
         "wdtagger": "Famille WD",
@@ -95,12 +82,16 @@
         "pixai-v1.0-bf16": "Version de PixAI v1.0 en précision mixte BF16 avec une tête de classification FP32"
       },
       "gatedHint": "Nécessite un jeton Hugging Face côté serveur.",
-      "warmupHint": "Modèle pas encore chargé — la première requête peut prendre plus de temps.",
-      "onlineHint": "Backend en ligne.",
-      "offlineHint": "Backend injoignable. Vérifiez l'URL de l'API ou que le serveur est démarré.",
+      "warmupHint": "Modèle pas encore chargé. La première requête peut prendre plus de temps.",
+      "onlineHint": "En ligne",
+      "offlineHint": "Impossible de joindre le backend. Vérifiez l'URL de l'API et le serveur.",
       "resetToDefault": "Réinitialiser par défaut",
       "useFallback": "Serveur de repli",
-      "autoFallback": "Serveur de repli automatique"
+      "autoFallback": "Serveur de repli automatique",
+      "sectionTitle": "Backend",
+      "gated": "Restreint",
+      "coldStart": "Non chargé",
+      "offline": "Hors ligne"
     },
     "categories": {
       "general": "Général",
@@ -110,49 +101,19 @@
       "meta": "Méta",
       "rating": "Classification"
     },
-    "maxTags": "Max. tags (0 = illimité)",
+    "maxTags": "Max. tags",
     "whitelist": "Liste blanche de tags",
     "whitelistPlaceholder": "p. ex. masterpiece, best quality",
     "blacklist": "Liste noire de tags",
-    "blacklistPlaceholder": "p. ex. watermark, signature"
+    "blacklistPlaceholder": "p. ex. watermark, signature",
+    "unlimited": "Illimité"
   },
   "errors": {
-    "taggerRequired": "L'URL de base du tagger est requise. Veuillez la configurer dans les paramètres du backend.",
+    "taggerRequired": "Saisissez une URL d'API dans les paramètres.",
     "taggerError": "Erreur du tagger : {{status}} {{statusText}}",
     "batchTaggerError": "Erreur du tagger par lots : {{status}} {{statusText}}",
     "kaloscopeError": "Erreur Kaloscope : {{status}} {{statusText}}",
-    "unknown": "Une erreur inconnue s'est produite"
-  },
-  "info": {
-    "title": "Qu'est-ce que Farterrogator ?",
-    "description": "<strong>Farterrogator</strong> est un tagger d'images local et rapide de style Booru. Il analyse les images avec des modèles de la famille WD EVA 02 et des modèles centrés sur l'illustration pour extraire des tags compatibles Danbooru, pour la création de datasets et le prompt engineering.",
-    "features": {
-      "models": {
-        "title": "Plusieurs modèles de tagging",
-        "description": "Choisissez entre les modèles <strong>WD SwinV2</strong>, <strong>WD EVA02</strong>, <strong>AnimeTimm</strong> et <strong>Camie</strong> — plus la similarité de style d'artiste Kaloscope."
-      },
-      "naiReady": {
-        "title": "Intégration NAI Ready",
-        "description": "Intègre automatiquement les tags générés dans les métadonnées PNG. Les images obtenues sont « NAI Ready » : glissez-les simplement dans NovelAI pour remplir automatiquement les prompts."
-      },
-      "privacy": {
-        "title": "Confidentialité et performances",
-        "description": "Toute l'inférence s'exécute sur le backend configuré (gpu.garden ou local). Aucune clé API cloud requise."
-      },
-      "gpuGarden": {
-        "title": "Intégration GPU Garden",
-        "description": "Optimisé pour l'infrastructure gpu.garden avec routage automatique du proxy CORS."
-      }
-    },
-    "howTo": {
-      "title": "Mode d'emploi",
-      "step1": "Téléversez une image ou glissez-déposez-la sur la zone.",
-      "step2": "Sélectionnez un modèle de tagging — la liste est chargée depuis le backend.",
-      "step3": "Ajustez les seuils de confiance pour filtrer les tags.",
-      "step4": "Cliquez sur <strong>Interroger</strong>.",
-      "step5": "Copiez les tags ou téléchargez un PNG <strong>NAI Ready</strong>."
-    },
-    "madeBy": "Créé par"
+    "unknown": "Échec de la requête"
   },
   "theme": {
     "label": "Sélection du thème",

@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { createPortal } from "react-dom";
-import { Button, Progressbar, Preloader, Checkbox } from "konsta/react";
+import { Button, Progressbar, Checkbox } from "konsta/react";
 import {
   Copy,
   Check,
@@ -15,6 +15,7 @@ import {
   Globe,
   Download,
   ExternalLink,
+  AlertCircle,
 } from "lucide-react";
 import {
   InterrogationResult,
@@ -31,6 +32,8 @@ import {
   normalizeTagName,
   parseTagList,
 } from "../services/taggerService";
+import { Spinner } from "./Spinner";
+import { Skeleton } from "./Skeleton";
 
 interface ResultsProps {
   result: InterrogationResult;
@@ -43,6 +46,29 @@ interface ResultsProps {
   useSafebooru?: boolean;
   onUseSafebooruChange?: (value: boolean) => void;
 }
+
+const TAG_SKELETON_WIDTHS = [
+  "w-16",
+  "w-24",
+  "w-20",
+  "w-28",
+  "w-14",
+  "w-32",
+  "w-20",
+  "w-24",
+  "w-16",
+  "w-28",
+  "w-20",
+  "w-14",
+  "w-24",
+  "w-32",
+  "w-20",
+  "w-16",
+  "w-28",
+  "w-24",
+];
+
+const ARTIST_SKELETON_WIDTHS = ["w-36", "w-28", "w-44", "w-32", "w-40"];
 
 export const Results: React.FC<ResultsProps> = ({
   result,
@@ -58,7 +84,10 @@ export const Results: React.FC<ResultsProps> = ({
   const { t } = useTranslation();
   const [copiedTags, setCopiedTags] = useState(false);
   const [isEmbedding, setIsEmbedding] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<{
+    message: string;
+    tone: "success" | "error";
+  } | null>(null);
   const [artistPreview, setArtistPreview] = useState<{
     name: string;
     url: string | null;
@@ -68,6 +97,8 @@ export const Results: React.FC<ResultsProps> = ({
   } | null>(null);
   const previewCache = useRef<Map<string, string | null>>(new Map());
   const previewHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const postCountCache = useRef<Map<string, Record<string, number>>>(new Map());
   const [artistPostCounts, setArtistPostCounts] = useState<
     Record<string, number>
@@ -75,6 +106,28 @@ export const Results: React.FC<ResultsProps> = ({
   const booruHost = useSafebooru
     ? "https://safebooru.donmai.us"
     : "https://danbooru.donmai.us";
+
+  useEffect(() => {
+    return () => {
+      if (previewHideTimer.current) clearTimeout(previewHideTimer.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!artistPreview) return;
+    const dismiss = () => setArtistPreview(null);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dismiss();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("scroll", dismiss, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("scroll", dismiss, true);
+    };
+  }, [artistPreview]);
 
   useEffect(() => {
     if (!artistMatches || artistMatches.length === 0) return;
@@ -108,10 +161,18 @@ export const Results: React.FC<ResultsProps> = ({
   ) => {
     if (previewHideTimer.current) clearTimeout(previewHideTimer.current);
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = rect.left - 248;
+    const previewSize = 240;
+    let x = rect.left - previewSize - 8;
+    if (x < 8) {
+      x = rect.right + 8;
+    }
+    x = Math.max(8, Math.min(x, window.innerWidth - previewSize - 8));
     const y = Math.max(
       8,
-      Math.min(rect.top + rect.height / 2 - 120, window.innerHeight - 248),
+      Math.min(
+        rect.top + rect.height / 2 - previewSize / 2,
+        window.innerHeight - previewSize - 8,
+      ),
     );
 
     // Serve repeat hovers from cache (both found URLs and confirmed misses)
@@ -152,9 +213,13 @@ export const Results: React.FC<ResultsProps> = ({
     previewHideTimer.current = setTimeout(() => setArtistPreview(null), 150);
   };
 
-  const showToast = (message: string) => {
-    setToastMessage(message);
-    setTimeout(() => setToastMessage(null), 2000);
+  const showToast = (
+    message: string,
+    tone: "success" | "error" = "success",
+  ) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ message, tone });
+    toastTimerRef.current = setTimeout(() => setToast(null), 2500);
   };
 
   const processedTags = useMemo(() => {
@@ -200,18 +265,24 @@ export const Results: React.FC<ResultsProps> = ({
     () =>
       formatTagString(
         processedTags
-          .filter((t) => !(settings.booruFormat && t.category === "rating"))
-          .map((t) => t.name),
+          .filter((item) => !(settings.booruFormat && item.category === "rating"))
+          .map((item) => item.name),
         settings,
       ),
-    [processedTags, settings.removeUnderscores, settings.useEscape, settings.booruFormat],
+    [
+      processedTags,
+      settings.removeUnderscores,
+      settings.useEscape,
+      settings.booruFormat,
+    ],
   );
 
   const handleCopyTags = () => {
     navigator.clipboard.writeText(tagString);
     setCopiedTags(true);
     showToast(t("results.tagsCopied"));
-    setTimeout(() => setCopiedTags(false), 2000);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => setCopiedTags(false), 2000);
   };
 
   const handleDownloadNai = async (content: string, suffix: string) => {
@@ -229,7 +300,7 @@ export const Results: React.FC<ResultsProps> = ({
       URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Failed to embed metadata", error);
-      alert(t("results.embedFailed"));
+      showToast(t("results.embedFailed"), "error");
     } finally {
       setIsEmbedding(false);
     }
@@ -272,21 +343,24 @@ export const Results: React.FC<ResultsProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full gap-4 overflow-y-auto pr-2">
-      {/* Technical Tags */}
-      <div className="flex flex-col gap-2 flex-1">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-md-light-on-surface dark:text-md-dark-on-surface uppercase tracking-wider flex items-center gap-2">
-            <Hash className="w-4 h-4" aria-hidden="true" />
-            {t("results.technicalTags")}
-            <span className="bg-md-light-surface-3 dark:bg-md-dark-surface-3 px-2 py-0.5 rounded-full text-xs font-normal text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant">
-              {loadingState.tags ? "..." : processedTags.length}
-            </span>
-            <span className="bg-md-light-surface-3 dark:bg-md-dark-surface-3 px-2 py-0.5 rounded-full text-xs font-normal uppercase text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant">
-              {taggerModel}
+    <div className="flex flex-col gap-4">
+      {/* Tags */}
+      <section className="flex flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+          <h3 className="text-sm font-semibold text-md-light-on-surface dark:text-md-dark-on-surface uppercase tracking-wider flex items-center gap-2 min-w-0">
+            <Hash className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{t("results.technicalTags")}</span>
+            <span className="text-xs font-normal normal-case tracking-normal text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant tabular-nums inline-flex items-center gap-1.5">
+              {loadingState.tags ? (
+                <Skeleton className="w-6 h-3.5" rounded="sm" />
+              ) : (
+                <span>{processedTags.length}</span>
+              )}
+              <span aria-hidden="true">·</span>
+              <span className="truncate">{taggerModel}</span>
             </span>
           </h3>
-          <div className="flex gap-2 items-center">
+          <div className="flex gap-2 items-center shrink-0">
             <Button
               small
               rounded
@@ -321,7 +395,7 @@ export const Results: React.FC<ResultsProps> = ({
               aria-label={t("results.downloadNai")}
             >
               {isEmbedding ? (
-                <Preloader className="w-3.5 h-3.5" />
+                <Spinner size="xs" />
               ) : (
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
               )}
@@ -330,58 +404,59 @@ export const Results: React.FC<ResultsProps> = ({
           </div>
         </div>
 
-        <div className="flex-1 min-h-[300px] bg-md-light-surface-2 dark:bg-md-dark-surface-2 rounded-3xl p-4 transition-colors duration-300">
+        <div className="relative min-h-[260px]">
           {loadingState.tags ? (
-            <div
-              className="flex flex-col items-center justify-center h-full space-y-6 py-8"
-              role="status"
-              aria-live="polite"
-            >
-              <div className="w-full max-w-md space-y-2">
-                <div className="flex justify-between text-xs font-medium text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant">
+            <>
+              <div
+                className="absolute inset-x-0 top-0 z-10 pb-2 bg-md-light-surface-1/90 dark:bg-md-dark-surface-1/90 backdrop-blur-xs"
+                role="status"
+                aria-live="polite"
+              >
+                <div className="flex justify-between text-xs font-medium text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant mb-1.5">
                   <span>{loadingState.status || t("results.processing")}</span>
-                  <span>{Math.round(loadingState.progress)}%</span>
+                  <span className="tabular-nums">
+                    {Math.round(loadingState.progress)}%
+                  </span>
                 </div>
                 <Progressbar
                   progress={Math.max(0.05, loadingState.progress / 100)}
-                  className="h-2 rounded-full"
+                  className="h-1.5 rounded-full"
                 />
               </div>
-              <div
-                className="flex flex-wrap gap-2 animate-pulse opacity-30 justify-center max-w-lg blur-[1px]"
-                aria-hidden="true"
-              >
-                {Array.from({ length: 12 }, (_, i) => (
-                  <div
+              <div className="flex flex-wrap gap-2 pt-11" aria-hidden="true">
+                {TAG_SKELETON_WIDTHS.map((widthClass, i) => (
+                  <Skeleton
                     key={i}
-                    className="h-8 bg-md-light-surface-5 dark:bg-md-dark-surface-5 rounded-lg w-16"
+                    className={`h-8 ${widthClass}`}
+                    rounded="lg"
                   />
                 ))}
               </div>
-            </div>
+            </>
           ) : (
             <div className="flex flex-wrap gap-2">
               {processedTags.map((tag) => (
                 <button
                   key={tag.name}
+                  type="button"
                   onClick={() => {
                     navigator.clipboard.writeText(formatTag(tag.name));
                     showToast(
                       t("results.copiedItem", { item: formatTag(tag.name) }),
                     );
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3 h-8 rounded-lg text-xs font-medium cursor-pointer transition-all hover:scale-105 active:scale-95 ${getCategoryColor(tag.category)}`}
+                  className={`inline-flex items-center gap-1.5 px-3 h-8 rounded-lg text-xs font-medium cursor-pointer transition-transform hover:scale-105 active:scale-95 ${getCategoryColor(tag.category)}`}
                   title={`${t("results.score")}: ${(tag.score * 100).toFixed(0)}%`}
                   aria-label={`${formatTag(tag.name)}, ${t("results.score")}: ${(tag.score * 100).toFixed(0)}%`}
                 >
-                  <span className="opacity-50" aria-hidden="true">
+                  <span className="opacity-55" aria-hidden="true">
                     {getCategoryIcon(tag.category)}
                   </span>
                   <span className="font-mono font-medium">
                     {formatTag(tag.name)}
                   </span>
                   <span
-                    className="ml-1 text-2xs font-bold opacity-60 bg-black/10 dark:bg-black/20 px-1.5 py-0.5 rounded"
+                    className="ml-0.5 text-[11px] font-mono tabular-nums opacity-65"
                     aria-hidden="true"
                   >
                     {tag.score.toFixed(2)}
@@ -391,10 +466,10 @@ export const Results: React.FC<ResultsProps> = ({
               {processedTags.length === 0 && (
                 <div className="w-full text-center py-12 text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant opacity-60">
                   <TagIcon
-                    className="w-12 h-12 mx-auto mb-3 opacity-20"
+                    className="w-10 h-10 mx-auto mb-2 opacity-30"
                     aria-hidden="true"
                   />
-                  <p>{t("results.noTags")}</p>
+                  <p className="text-sm">{t("results.noTags")}</p>
                 </div>
               )}
             </div>
@@ -402,128 +477,164 @@ export const Results: React.FC<ResultsProps> = ({
         </div>
 
         {/* Raw tag string */}
-        {!loadingState.tags && processedTags.length > 0 && (
-          <div className="px-3 py-2.5 bg-md-light-surface-2 dark:bg-md-dark-surface-2 rounded-2xl transition-colors duration-300">
-            <p className="text-xs text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant font-mono wrap-break-word opacity-80 leading-relaxed">
-              {tagString}
-            </p>
+        {(loadingState.tags || processedTags.length > 0) && (
+          <div className="mt-4 pt-3 border-t border-stone-200/70 dark:border-stone-700/60">
+            {loadingState.tags ? (
+              <div aria-hidden="true">
+                <Skeleton className="h-3.5 w-full" rounded="sm" />
+                <Skeleton className="h-3.5 w-3/4 mt-2" rounded="sm" />
+              </div>
+            ) : (
+              <p className="text-xs text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant font-mono wrap-break-word leading-relaxed select-text">
+                {tagString}
+              </p>
+            )}
           </div>
         )}
-      </div>
+      </section>
 
       {/* Artist Similarity (Kaloscope) */}
       {(isMatchingArtists || (artistMatches && artistMatches.length > 0)) && (
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-md-light-on-surface dark:text-md-dark-on-surface uppercase tracking-wider flex items-center gap-2">
-            <Palette className="w-4 h-4" aria-hidden="true" />
-            {t("results.artistSimilarity")}
-            <span className="bg-md-light-surface-3 dark:bg-md-dark-surface-3 px-2 py-0.5 rounded-full text-2xs font-normal normal-case tracking-normal text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant">
-              Kaloscope 3.0
-            </span>
+        <section className="flex flex-col pt-4 border-t border-stone-200/70 dark:border-stone-700/60">
+          <div className="flex items-center justify-between gap-2 pb-2">
+            <h3 className="text-sm font-semibold text-md-light-on-surface dark:text-md-dark-on-surface uppercase tracking-wider flex items-center gap-2 min-w-0">
+              <Palette className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{t("results.artistSimilarity")}</span>
+              <span className="text-xs font-normal normal-case tracking-normal text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant">
+                · Kaloscope 3.0
+              </span>
+            </h3>
             {onUseSafebooruChange && (
               <Checkbox
                 checked={useSafebooru}
                 onChange={() => onUseSafebooruChange(!useSafebooru)}
-                className="k-checkbox-sm ml-auto flex items-center gap-1.5 text-xs normal-case tracking-normal text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant"
+                className="k-checkbox-sm flex items-center gap-1.5 text-xs text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant shrink-0"
               >
                 {t("results.useSafebooru")}
               </Checkbox>
             )}
-          </h3>
-
-          <div className="bg-md-light-surface-2 dark:bg-md-dark-surface-2 rounded-3xl p-4 transition-colors duration-300">
-            {isMatchingArtists ? (
-              <div
-                className="flex items-center justify-center gap-3 py-6 text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant"
-                role="status"
-                aria-live="polite"
-              >
-                <Preloader className="w-5 h-5" />
-                <span className="text-sm">{t("results.matchingArtists")}</span>
-              </div>
-            ) : (
-              <ul className="space-y-0.5">
-                {artistMatches!.map((artist, i) => {
-                  const isTop = i < 5;
-                  return (
-                    <li
-                      key={artist.name}
-                      onMouseEnter={(e) => handleArtistEnter(artist.name, e)}
-                      onMouseLeave={handleArtistLeave}
-                      className={`flex items-center gap-1 rounded-xl transition-opacity ${!isTop ? "opacity-40 hover:opacity-70" : ""}`}
-                    >
-                      <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(formatTag(artist.name));
-                          showToast(
-                            t("results.copiedItem", {
-                              item: formatTag(artist.name),
-                            }),
-                          );
-                        }}
-                        className="flex-1 flex items-center gap-3 px-2 py-1.5 rounded-xl hover:bg-md-light-surface-4 dark:hover:bg-md-dark-surface-4 transition-colors text-left cursor-pointer min-w-0"
-                        title={t("results.copyArtist")}
-                      >
-                        <span
-                          className={`w-5 shrink-0 text-center text-xs font-bold tabular-nums ${isTop ? "text-primary dark:text-md-dark-primary" : "text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant"}`}
-                        >
-                          {i + 1}
-                        </span>
-                        <span className="flex-1 min-w-0 text-sm font-medium font-mono truncate text-md-light-on-surface dark:text-md-dark-on-surface">
-                          {formatTag(artist.name)}
-                        </span>
-                        {artistPostCounts[artist.name] !== undefined && (
-                          <span className="shrink-0 text-2xs tabular-nums text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant opacity-50">
-                            {artistPostCounts[artist.name].toLocaleString()}
-                          </span>
-                        )}
-                      </button>
-                      <a
-                        href={`${booruHost}/artists/show_or_new?name=${encodeURIComponent(artist.name)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="shrink-0 p-1.5 rounded-lg text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant hover:text-primary dark:hover:text-md-dark-primary hover:bg-md-light-surface-4 dark:hover:bg-md-dark-surface-4 transition-colors"
-                        title={useSafebooru ? t("results.openOnSafebooru") : t("results.openOnDanbooru")}
-                        aria-label={
-                          useSafebooru
-                            ? t("results.openArtistOnSafebooru", { artist: formatTag(artist.name) })
-                            : t("results.openArtistOnDanbooru", { artist: formatTag(artist.name) })
-                        }
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <ExternalLink
-                          className="w-3.5 h-3.5"
-                          aria-hidden="true"
-                        />
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
           </div>
-        </div>
+
+          {isMatchingArtists ? (
+            <ul
+              role="status"
+              aria-live="polite"
+              aria-label={t("results.matchingArtists")}
+              className="space-y-1 pt-1"
+            >
+              {ARTIST_SKELETON_WIDTHS.map((widthClass, i) => (
+                <li key={i} className="h-9 flex items-center gap-3 px-2.5">
+                  <Skeleton className="w-5 h-3.5 shrink-0" rounded="sm" />
+                  <Skeleton className={`h-3.5 ${widthClass}`} rounded="sm" />
+                  <Skeleton
+                    className="w-10 h-3 ml-auto shrink-0"
+                    rounded="sm"
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className="space-y-0.5">
+              {artistMatches!.map((artist, i) => {
+                const isTop = i < 5;
+                const formattedArtist = formatTag(artist.name);
+                const copyArtist = () => {
+                  navigator.clipboard.writeText(formattedArtist);
+                  showToast(
+                    t("results.copiedItem", { item: formattedArtist }),
+                  );
+                };
+
+                return (
+                  <li
+                    key={artist.name}
+                    onMouseEnter={(e) => handleArtistEnter(artist.name, e)}
+                    onMouseLeave={handleArtistLeave}
+                    className={`flex items-center rounded-xl hover:bg-md-light-surface-3 dark:hover:bg-md-dark-surface-3 transition-colors ${!isTop ? "opacity-45 hover:opacity-80" : ""}`}
+                  >
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={copyArtist}
+                      onKeyDown={(e) => {
+                        if (
+                          e.target === e.currentTarget &&
+                          (e.key === "Enter" || e.key === " ")
+                        ) {
+                          e.preventDefault();
+                          copyArtist();
+                        }
+                      }}
+                      title={t("results.copyArtist")}
+                      aria-label={`${formattedArtist}, ${t("results.copyArtist")}`}
+                      className="flex-1 flex items-center gap-3 px-2.5 py-1.5 min-w-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-primary"
+                    >
+                      <span
+                        className={`w-5 shrink-0 text-center text-xs font-bold tabular-nums ${isTop ? "text-primary dark:text-md-dark-primary" : "text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant"}`}
+                      >
+                        {i + 1}
+                      </span>
+                      <span className="flex-1 min-w-0 text-sm font-medium font-mono truncate text-md-light-on-surface dark:text-md-dark-on-surface">
+                        {formattedArtist}
+                      </span>
+                      {artistPostCounts[artist.name] !== undefined && (
+                        <span className="shrink-0 text-xs tabular-nums text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant opacity-60">
+                          {artistPostCounts[artist.name].toLocaleString()}
+                        </span>
+                      )}
+                    </div>
+                    <a
+                      href={`${booruHost}/artists/show_or_new?name=${encodeURIComponent(artist.name)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 p-1.5 mr-1 rounded-lg text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant hover:text-primary dark:hover:text-md-dark-primary transition-colors"
+                      title={
+                        useSafebooru
+                          ? t("results.openOnSafebooru")
+                          : t("results.openOnDanbooru")
+                      }
+                      aria-label={
+                        useSafebooru
+                          ? t("results.openArtistOnSafebooru", {
+                              artist: formattedArtist,
+                            })
+                          : t("results.openArtistOnDanbooru", {
+                              artist: formattedArtist,
+                            })
+                      }
+                      onClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => e.stopPropagation()}
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
       )}
 
       {artistPreview &&
         createPortal(
           <div
-            className="fixed z-50 pointer-events-none animate-in fade-in duration-150"
-            style={{ left: Math.max(8, artistPreview.x), top: artistPreview.y }}
+            className="fixed z-50 pointer-events-none"
+            style={{ left: artistPreview.x, top: artistPreview.y }}
           >
-            <div className="w-60 rounded-2xl overflow-hidden shadow-2xl ring-1 ring-black/10 dark:ring-white/10 bg-md-light-surface-2 dark:bg-md-dark-surface-2">
+            <div className="w-60 aspect-square rounded-2xl overflow-hidden shadow-2xl ring-1 ring-black/10 dark:ring-white/10 bg-md-light-surface-2 dark:bg-md-dark-surface-2">
               {artistPreview.loading ? (
-                <div className="w-60 h-60 flex items-center justify-center">
-                  <Preloader className="w-5 h-5" />
-                </div>
+                <Skeleton className="w-full h-full" rounded="none" />
               ) : artistPreview.url ? (
                 <img
                   src={artistPreview.url}
                   alt=""
-                  className="w-full h-auto block"
+                  width={240}
+                  height={240}
+                  decoding="async"
+                  className="w-full h-full object-contain block"
                 />
               ) : (
-                <div className="w-60 h-32 flex items-center justify-center text-xs text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant opacity-40">
+                <div className="w-full h-full flex items-center justify-center text-xs text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant opacity-50">
                   {t("results.noPreview")}
                 </div>
               )}
@@ -532,19 +643,26 @@ export const Results: React.FC<ResultsProps> = ({
           document.body,
         )}
 
-      {toastMessage &&
+      {toast &&
         createPortal(
           <div
-            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 animate-in fade-in slide-in-from-bottom-4 duration-200"
-            role="status"
-            aria-live="polite"
+            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50"
+            role={toast.tone === "error" ? "alert" : "status"}
+            aria-live={toast.tone === "error" ? "assertive" : "polite"}
           >
             <div className="bg-stone-950/90 dark:bg-white/90 text-white dark:text-stone-900 px-4 py-2 rounded-full shadow-lg backdrop-blur-sm flex items-center gap-2 text-sm font-medium">
-              <Check
-                className="w-4 h-4 text-green-500 dark:text-green-600"
-                aria-hidden="true"
-              />
-              {toastMessage}
+              {toast.tone === "error" ? (
+                <AlertCircle
+                  className="w-4 h-4 text-red-400 dark:text-red-600 shrink-0"
+                  aria-hidden="true"
+                />
+              ) : (
+                <Check
+                  className="w-4 h-4 text-green-500 dark:text-green-600 shrink-0"
+                  aria-hidden="true"
+                />
+              )}
+              <span>{toast.message}</span>
             </div>
           </div>,
           document.body,

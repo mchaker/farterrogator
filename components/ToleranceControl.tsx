@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   BlockTitle,
@@ -21,8 +21,6 @@ import {
   Server,
   Link2,
   RotateCcw,
-  Lock,
-  Hourglass,
   Wifi,
   WifiOff,
   Parentheses,
@@ -36,13 +34,15 @@ import {
   TaggerModelInfo,
   BackendHealth,
 } from "../types";
+import { InfoTip } from "./InfoTip";
 
 const focusRowInput = (e: React.MouseEvent<HTMLElement>) => {
   const target = e.target;
   if (
     target instanceof HTMLInputElement ||
     target instanceof HTMLSelectElement ||
-    target instanceof HTMLTextAreaElement
+    target instanceof HTMLTextAreaElement ||
+    (target instanceof HTMLElement && target.closest("button, a"))
   ) {
     return;
   }
@@ -55,6 +55,7 @@ const focusRowInput = (e: React.MouseEvent<HTMLElement>) => {
     try {
       control.showPicker();
     } catch {
+      /* ignore unsupported showPicker */
     }
   }
 };
@@ -113,10 +114,33 @@ export const ModelSettings: React.FC<ModelSettingsProps> = ({
 
   return (
     <div>
-      {/* Model & endpoint */}
-      <BlockTitle className="mt-0! mb-2!">
-        {t("settings.backend.model")}
-      </BlockTitle>
+      {/* Backend & model */}
+      <div className="flex items-center justify-between gap-2 min-h-6 px-4 mb-2">
+        <BlockTitle className="m-0! p-0!">
+          {t("settings.backend.sectionTitle")}
+        </BlockTitle>
+        <div className="flex items-center gap-2 shrink-0">
+          {selectedModel?.gated && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 px-2 py-0.5 text-[11px] font-medium">
+              <span>{t("settings.backend.gated")}</span>
+              <InfoTip
+                content={t("settings.backend.gatedHint")}
+                label={t("settings.backend.gated")}
+              />
+            </span>
+          )}
+          {selectedModel && !selectedModel.loaded && (
+            <span className="inline-flex items-center gap-1 text-xs text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant">
+              <span>{t("settings.backend.coldStart")}</span>
+              <InfoTip
+                content={t("settings.backend.warmupHint")}
+                label={t("settings.backend.coldStart")}
+              />
+            </span>
+          )}
+        </div>
+      </div>
+
       <List strong inset className="my-0!">
         <ListInput
           label={t("settings.backend.model")}
@@ -139,9 +163,9 @@ export const ModelSettings: React.FC<ModelSettingsProps> = ({
                 <optgroup key={group} label={groupLabel}>
                   {groupModels.map((m) => (
                     <option key={m.id} value={m.id}>
-                      {`${m.recommended ? "★ " : ""}${m.label}${m.gated ? " 🔒" : ""} 〜 ${t(
+                      {`${m.recommended ? "★ " : ""}${m.label}${m.gated ? ` [${t("settings.backend.gated")}]` : ""} · ${t(
                         `settings.backend.models.${m.id}`,
-                        { defaultValue: m.description }
+                        { defaultValue: m.description },
                       )}`}
                     </option>
                   ))}
@@ -169,17 +193,22 @@ export const ModelSettings: React.FC<ModelSettingsProps> = ({
           }
         />
       </List>
-      <div className="flex items-center justify-between px-4 pt-1.5">
+
+      <div className="flex items-center justify-between gap-2 px-4 pt-2 min-h-6">
         {health === "down" ? (
-          <p className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400">
-            <WifiOff className="w-3 h-3 shrink-0" aria-hidden="true" />
-            {t("settings.backend.offlineHint")}
-          </p>
+          <span className="inline-flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400">
+            <WifiOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>{t("settings.backend.offline")}</span>
+            <InfoTip
+              content={t("settings.backend.offlineHint")}
+              label={t("settings.backend.offline")}
+            />
+          </span>
         ) : health === "ok" ? (
-          <p className="flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400">
-            <Wifi className="w-3 h-3 shrink-0" aria-hidden="true" />
-            {t("settings.backend.onlineHint")}
-          </p>
+          <span className="inline-flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400">
+            <Wifi className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>{t("settings.backend.onlineHint")}</span>
+          </span>
         ) : (
           <span />
         )}
@@ -195,13 +224,14 @@ export const ModelSettings: React.FC<ModelSettingsProps> = ({
             disabled ||
             backendConfig.taggerBaseUrl === "https://mooshie-localtagger.hf.space"
           }
-          className="flex items-center gap-1 text-xs text-primary dark:text-md-dark-primary hover:underline disabled:opacity-30 disabled:no-underline disabled:cursor-default transition-opacity"
+          className="flex items-center gap-1 text-xs text-primary dark:text-md-dark-primary hover:underline disabled:opacity-30 disabled:no-underline disabled:cursor-default transition-opacity cursor-pointer"
         >
           <Globe className="w-3 h-3" aria-hidden="true" />
           {t("settings.backend.useFallback")}
         </button>
       </div>
-      <div className="flex items-center justify-between px-4 pt-1">
+
+      <div className="flex items-center justify-between gap-2 px-4 pt-1 min-h-6">
         <Checkbox
           checked={backendConfig.autoFallback}
           disabled={disabled}
@@ -227,24 +257,12 @@ export const ModelSettings: React.FC<ModelSettingsProps> = ({
             disabled ||
             backendConfig.taggerBaseUrl === "https://localtagger.gpu.garden"
           }
-          className="flex items-center gap-1 text-xs text-primary dark:text-md-dark-primary hover:underline disabled:opacity-30 disabled:no-underline disabled:cursor-default transition-opacity"
+          className="flex items-center gap-1 text-xs text-primary dark:text-md-dark-primary hover:underline disabled:opacity-30 disabled:no-underline disabled:cursor-default transition-opacity cursor-pointer"
         >
           <RotateCcw className="w-3 h-3" aria-hidden="true" />
           {t("settings.backend.resetToDefault")}
         </button>
       </div>
-      {selectedModel?.gated && (
-        <p className="flex items-center gap-1.5 px-4 pt-1.5 text-xs text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant">
-          <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
-          {t("settings.backend.gatedHint")}
-        </p>
-      )}
-      {selectedModel && !selectedModel.loaded && (
-        <p className="flex items-center gap-1.5 px-4 pt-1.5 text-xs text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant">
-          <Hourglass className="w-3 h-3 shrink-0" aria-hidden="true" />
-          {t("settings.backend.warmupHint")}
-        </p>
-      )}
     </div>
   );
 };
@@ -264,6 +282,7 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
 }) => {
   const { t } = useTranslation();
   const [isAdvanced, setIsAdvanced] = useState(false);
+  const idPrefix = useId();
 
   const updateThreshold = (category: TagCategory, value: number) => {
     onSettingsChange({
@@ -360,6 +379,7 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
   ];
 
   const sliderRow = (
+    id: string,
     label: React.ReactNode,
     value: number,
     display: string,
@@ -370,12 +390,15 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
   ) => (
     <div className="flex w-full flex-col gap-1">
       <div className="flex items-center justify-between text-sm">
-        {label}
-        <span className="font-mono text-xs text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant">
+        <label htmlFor={id} className="cursor-pointer">
+          {label}
+        </label>
+        <span className="font-mono text-xs tabular-nums text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant">
           {display}
         </span>
       </div>
       <Range
+        inputId={id}
         value={value}
         min={min}
         max={max}
@@ -396,7 +419,9 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
       </BlockTitle>
       <List strong inset className="my-0!">
         <ListItem
+          onClick={focusRowInput}
           innerChildren={sliderRow(
+            `${idPrefix}-top-k`,
             <span>{t("settings.topK")}</span>,
             settings.topK,
             String(settings.topK),
@@ -407,10 +432,14 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
           )}
         />
         <ListItem
+          onClick={focusRowInput}
           innerChildren={sliderRow(
+            `${idPrefix}-max-tags`,
             <span>{t("settings.maxTags")}</span>,
             settings.maxTags || 0,
-            String(settings.maxTags || 0),
+            (settings.maxTags || 0) === 0
+              ? t("settings.unlimited")
+              : String(settings.maxTags),
             (v) => onSettingsChange({ ...settings, maxTags: v }),
             0,
             100,
@@ -450,6 +479,7 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
           }
           after={
             <Toggle
+              component="div"
               checked={settings.randomize}
               disabled={disabled}
               onChange={() =>
@@ -473,6 +503,7 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
           }
           after={
             <Toggle
+              component="div"
               checked={settings.removeUnderscores}
               disabled={disabled || settings.booruFormat}
               onChange={() =>
@@ -485,13 +516,24 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
           }
         />
         <ListItem
-          label
+          className={disabled ? undefined : "cursor-pointer"}
+          onClick={(e: React.MouseEvent<HTMLElement>) => {
+            if (disabled) return;
+            if ((e.target as HTMLElement).closest("button, label, input")) {
+              return;
+            }
+            onSettingsChange({
+              ...settings,
+              booruFormat: !settings.booruFormat,
+            });
+          }}
           title={
-            <span className="flex flex-col">
-              {t("settings.booruFormat")}
-              <span className="text-2xs text-md-light-on-surface-variant/60 dark:text-md-dark-on-surface-variant/60">
-                {t("settings.booruFormatHint")}
-              </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span>{t("settings.booruFormat")}</span>
+              <InfoTip
+                content={t("settings.booruFormatHint")}
+                label={t("settings.booruFormat")}
+              />
             </span>
           }
           media={
@@ -510,7 +552,9 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
                   booruFormat: !settings.booruFormat,
                 })
               }
-            />
+            >
+              <span className="sr-only">{t("settings.booruFormat")}</span>
+            </Toggle>
           }
         />
         {isBatch && (
@@ -518,10 +562,10 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
             label
             className={settings.booruFormat ? "opacity-40" : undefined}
             title={
-              <span className="flex items-center gap-1.5">
-                {t("settings.includeRanks")}
-                <span className="text-2xs tracking-wide text-md-light-on-surface-variant/60 dark:text-md-dark-on-surface-variant/60">
-                  {t("settings.batchOnly")}
+              <span className="inline-flex items-center gap-1.5">
+                <span>{t("settings.includeRanks")}</span>
+                <span className="text-xs font-normal text-md-light-on-surface-variant/70 dark:text-md-dark-on-surface-variant/70">
+                  · {t("settings.batchOnly")}
                 </span>
               </span>
             }
@@ -533,6 +577,7 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
             }
             after={
               <Toggle
+                component="div"
                 checked={settings.includeRanks}
                 disabled={disabled || settings.booruFormat}
                 onChange={() =>
@@ -557,6 +602,7 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
           }
           after={
             <Toggle
+              component="div"
               checked={settings.useEscape}
               disabled={disabled || settings.booruFormat}
               onChange={() =>
@@ -574,7 +620,7 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
           type="button"
           onClick={resetOutputValues}
           disabled={disabled}
-          className="flex items-center gap-1 text-xs text-primary dark:text-md-dark-primary hover:underline disabled:opacity-30 disabled:no-underline disabled:cursor-default transition-opacity"
+          className="flex items-center gap-1 text-xs text-primary dark:text-md-dark-primary hover:underline disabled:opacity-30 disabled:no-underline disabled:cursor-default transition-opacity cursor-pointer"
         >
           <RotateCcw className="w-3 h-3" aria-hidden="true" />
           {t("settings.resetValues")}
@@ -597,6 +643,7 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
           }
           after={
             <Toggle
+              component="div"
               checked={isAdvanced}
               disabled={disabled}
               onChange={() => setIsAdvanced(!isAdvanced)}
@@ -605,7 +652,9 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
         />
         {!isAdvanced ? (
           <ListItem
+            onClick={focusRowInput}
             innerChildren={sliderRow(
+              `${idPrefix}-threshold-general`,
               <span className="flex items-center gap-1.5">
                 <Layers className="w-4 h-4" aria-hidden="true" />
                 {t("settings.categories.general")}
@@ -622,7 +671,9 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
           categories.map((cat) => (
             <ListItem
               key={cat.id}
+              onClick={focusRowInput}
               innerChildren={sliderRow(
+                `${idPrefix}-threshold-${cat.id}`,
                 <span
                   className={`flex items-center gap-1.5 font-medium ${cat.color}`}
                 >
@@ -658,7 +709,7 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
           type="button"
           onClick={resetThresholds}
           disabled={disabled}
-          className="flex items-center gap-1 text-xs text-primary dark:text-md-dark-primary hover:underline disabled:opacity-30 disabled:no-underline disabled:cursor-default transition-opacity"
+          className="flex items-center gap-1 text-xs text-primary dark:text-md-dark-primary hover:underline disabled:opacity-30 disabled:no-underline disabled:cursor-default transition-opacity cursor-pointer"
         >
           <RotateCcw className="w-3 h-3" aria-hidden="true" />
           {t("settings.resetValues")}

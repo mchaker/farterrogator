@@ -1,52 +1,40 @@
 {
   "app": {
     "title": "Farterrogator",
-    "subtitle": "AI Image Interrogator",
     "copyright": "Farterrogator © {{year}} Fartcore. All rights reserved. Models are not property of Fartcore and are provided free of charge.",
     "logoAlt": "Farterrogator logo",
-    "modelsNotice": "New: multiple tagger models are now available! Pick one in the settings.",
     "madeBy": "made by <mooshieblob>mooshieblob</mooshieblob> and <ashtaka>ashtaka</ashtaka>"
   },
   "common": {
-    "close": "Close",
     "changeLanguage": "Change Language",
     "languageSelection": "Language selection"
   },
-  "header": {
-    "whatIsThis": "What is this?",
-    "poweredBy": "Model: {{model}}",
-    "nothingYet": "None"
-  },
   "upload": {
     "inputImage": "Input Image",
-    "dragDrop": "Drag & drop an image here, or click to select",
+    "dragDrop": "Drop images or click to browse",
     "dropHere": "Drop files here",
-    "supports": "Supports PNG, JPG, WEBP, GIF",
-    "supportsArchives": "(+ ZIP, TAR)",
     "clear": "Clear Image",
     "interrogate": "Interrogate",
     "previewAlt": "Uploaded image preview",
     "filesSelected": "{{num}} files selected",
-    "batchReady": "Ready for batch processing"
+    "formats": "PNG · JPG · WEBP · GIF · ZIP · TAR"
   },
   "results": {
     "title": "Analysis Result",
-    "ready": "Ready to Interrogate",
-    "readySub": "Upload an image to begin tagging",
+    "ready": "Drop an image to tag",
     "failed": "Analysis Failed",
-    "troubleshoot": "Troubleshooting:",
-    "troubleshootTagger": "Ensure the tagger is reachable at {{endpoint}}",
+    "troubleshootTagger": "Check that {{endpoint}} is reachable.",
     "processing": "Processing...",
     "analyzing": "Analyzing...",
     "technicalTags": "Tags",
-    "noTags": "No tags found at current threshold.",
+    "noTags": "No tags above threshold",
     "copyAll": "Copy All",
-    "copied": "Copied!",
+    "copied": "Copied",
     "copiedItem": "Copied: {{item}}",
     "naiReady": "NAI Ready",
     "downloadNai": "Download with tags embedded",
-    "tagsCopied": "All tags copied to clipboard!",
-    "embedFailed": "Failed to create NAI ready image.",
+    "tagsCopied": "Tags copied",
+    "embedFailed": "Could not embed tags in PNG.",
     "score": "Score",
     "batchResults": "Batch Results",
     "artistSimilarity": "Artist Similarity",
@@ -57,7 +45,8 @@
     "openArtistOnDanbooru": "Open {{artist}} on Danbooru",
     "useSafebooru": "Use Safebooru",
     "openOnSafebooru": "Open on Safebooru",
-    "openArtistOnSafebooru": "Open {{artist}} on Safebooru"
+    "openArtistOnSafebooru": "Open {{artist}} on Safebooru",
+    "copyTags": "Copy tags"
   },
   "status": {
     "starting": "Starting...",
@@ -65,7 +54,6 @@
     "done": "Done"
   },
   "settings": {
-    "title": "Settings",
     "thresholds": "Thresholds",
     "outputSettings": "Output",
     "topK": "Top K Tags",
@@ -82,7 +70,6 @@
     "backend": {
       "model": "Tagger Model",
       "baseUrl": "API URL",
-      "baseUrlHint": "API endpoint URL, e.g. https://localtagger.gpu.garden or http://localhost:8000",
       "families": {
         "pixai": "PixAI",
         "wdtagger": "WD Family",
@@ -95,12 +82,16 @@
         "pixai-v1.0-bf16": "Mixed BF16 version of PixAI v1.0 with an FP32 classification head"
       },
       "gatedHint": "Requires a Hugging Face token on the server.",
-      "warmupHint": "Model not loaded yet — the first request may take longer.",
-      "onlineHint": "Backend online.",
-      "offlineHint": "Backend unreachable. Check the API URL or that the server is running.",
+      "warmupHint": "Model not loaded yet. First request may take longer.",
+      "onlineHint": "Online",
+      "offlineHint": "Cannot reach backend. Check the API URL and server.",
       "resetToDefault": "Reset to default",
       "useFallback": "Use fallback",
-      "autoFallback": "Automatic fallback"
+      "autoFallback": "Automatic fallback",
+      "sectionTitle": "Backend",
+      "gated": "Gated",
+      "coldStart": "Not loaded",
+      "offline": "Offline"
     },
     "categories": {
       "general": "General",
@@ -110,49 +101,19 @@
       "meta": "Meta",
       "rating": "Rating"
     },
-    "maxTags": "Max Tags (0 = Unlimited)",
+    "maxTags": "Max Tags",
     "whitelist": "Tag Whitelist",
     "whitelistPlaceholder": "e.g. masterpiece, best quality",
     "blacklist": "Tag Blacklist",
-    "blacklistPlaceholder": "e.g. watermark, signature"
+    "blacklistPlaceholder": "e.g. watermark, signature",
+    "unlimited": "Unlimited"
   },
   "errors": {
-    "taggerRequired": "Tagger base URL is required. Please configure it in the backend settings.",
+    "taggerRequired": "Enter an API URL in settings.",
     "taggerError": "Tagger error: {{status}} {{statusText}}",
     "batchTaggerError": "Batch tagger error: {{status}} {{statusText}}",
     "kaloscopeError": "Kaloscope error: {{status}} {{statusText}}",
-    "unknown": "An unknown error occurred"
-  },
-  "info": {
-    "title": "What is Farterrogator?",
-    "description": "<strong>Farterrogator</strong> is a fast, local Booru-style image tagger. It analyzes images using WD EVA 02-family and illustration-centric models to extract Danbooru-compatible tags for dataset creation and prompt engineering.",
-    "features": {
-      "models": {
-        "title": "Multiple Tagger Models",
-        "description": "Choose between <strong>WD SwinV2</strong>, <strong>WD EVA02</strong>, <strong>AnimeTimm</strong> and <strong>Camie</strong> models — plus Kaloscope artist style similarity."
-      },
-      "naiReady": {
-        "title": "NAI Ready Embedding",
-        "description": "Automatically embed generated tags into PNG metadata. The resulting images are \"NAI Ready\" — simply drag them into NovelAI to autopopulate prompts."
-      },
-      "privacy": {
-        "title": "Privacy & Performance",
-        "description": "All inference runs on the configured backend (gpu.garden or local). No cloud API keys required."
-      },
-      "gpuGarden": {
-        "title": "GPU Garden Integration",
-        "description": "Optimized for gpu.garden infrastructure with automatic CORS proxy routing."
-      }
-    },
-    "howTo": {
-      "title": "How to use",
-      "step1": "Upload an image or drag & drop it onto the canvas.",
-      "step2": "Select a tagger model — the list is loaded from the backend.",
-      "step3": "Adjust confidence thresholds to filter tags.",
-      "step4": "Click <strong>Interrogate</strong>.",
-      "step5": "Copy tags, or download an <strong>NAI Ready</strong> PNG."
-    },
-    "madeBy": "Made by"
+    "unknown": "Request failed"
   },
   "theme": {
     "label": "Theme selection",

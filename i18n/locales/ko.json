@@ -1,52 +1,40 @@
 {
   "app": {
     "title": "Farterrogator",
-    "subtitle": "AI 이미지 분석기",
     "copyright": "Farterrogator © {{year}} Fartcore. 모든 권리 보유. 모델은 Fartcore의 소유가 아니며 무료로 제공됩니다.",
     "logoAlt": "Farterrogator 로고",
-    "modelsNotice": "신규: 이제 여러 태거 모델을 사용할 수 있습니다! 설정에서 하나를 선택하세요.",
     "madeBy": "제작: <mooshieblob>mooshieblob</mooshieblob> 및 <ashtaka>ashtaka</ashtaka>"
   },
   "common": {
-    "close": "닫기",
     "changeLanguage": "언어 변경",
     "languageSelection": "언어 선택"
   },
-  "header": {
-    "whatIsThis": "이게 뭔가요?",
-    "poweredBy": "모델: {{model}}",
-    "nothingYet": "없음"
-  },
   "upload": {
     "inputImage": "입력 이미지",
-    "dragDrop": "이미지를 여기에 드래그 앤 드롭하거나 클릭하여 선택하세요",
+    "dragDrop": "이미지를 놓거나 클릭하여 선택",
     "dropHere": "여기에 파일을 놓으세요",
-    "supports": "PNG, JPG, WEBP, GIF 지원",
-    "supportsArchives": "(+ ZIP, TAR)",
     "clear": "이미지 지우기",
     "interrogate": "분석 시작",
     "previewAlt": "업로드된 이미지 미리보기",
     "filesSelected": "{{num}}개 파일 선택됨",
-    "batchReady": "일괄 처리 준비 완료"
+    "formats": "PNG · JPG · WEBP · GIF · ZIP · TAR"
   },
   "results": {
     "title": "분석 결과",
-    "ready": "분석 준비 완료",
-    "readySub": "이미지를 업로드하여 태깅을 시작하세요",
+    "ready": "태그할 이미지를 놓으세요",
     "failed": "분석 실패",
-    "troubleshoot": "문제 해결:",
-    "troubleshootTagger": "태거가 {{endpoint}}에서 접근 가능한지 확인하세요",
+    "troubleshootTagger": "{{endpoint}}에 연결할 수 있는지 확인하세요.",
     "processing": "처리 중...",
     "analyzing": "분석 중...",
     "technicalTags": "태그",
-    "noTags": "현재 임계값에서 태그를 찾을 수 없습니다.",
+    "noTags": "임계값 이상인 태그가 없습니다",
     "copyAll": "모두 복사",
-    "copied": "복사됨!",
+    "copied": "복사됨",
     "copiedItem": "복사됨: {{item}}",
     "naiReady": "NAI Ready",
     "downloadNai": "태그가 포함된 이미지 다운로드",
-    "tagsCopied": "모든 태그가 클립보드에 복사되었습니다!",
-    "embedFailed": "NAI Ready 이미지를 만들지 못했습니다.",
+    "tagsCopied": "태그 복사됨",
+    "embedFailed": "PNG에 태그를 삽입할 수 없습니다.",
     "score": "점수",
     "batchResults": "일괄 처리 결과",
     "artistSimilarity": "작가 유사도",
@@ -57,7 +45,8 @@
     "openArtistOnDanbooru": "Danbooru에서 {{artist}} 열기",
     "useSafebooru": "Safebooru 사용",
     "openOnSafebooru": "Safebooru에서 열기",
-    "openArtistOnSafebooru": "Safebooru에서 {{artist}} 열기"
+    "openArtistOnSafebooru": "Safebooru에서 {{artist}} 열기",
+    "copyTags": "태그 복사"
   },
   "status": {
     "starting": "시작 중...",
@@ -65,7 +54,6 @@
     "done": "완료"
   },
   "settings": {
-    "title": "설정",
     "thresholds": "임계값",
     "outputSettings": "출력",
     "topK": "상위 K개 태그",
@@ -82,7 +70,6 @@
     "backend": {
       "model": "태거 모델",
       "baseUrl": "API URL",
-      "baseUrlHint": "API 엔드포인트 URL, 예: https://localtagger.gpu.garden 또는 http://localhost:8000",
       "families": {
         "pixai": "PixAI",
         "wdtagger": "WD 계열",
@@ -96,11 +83,15 @@
       },
       "gatedHint": "서버에 Hugging Face 토큰이 필요합니다.",
       "warmupHint": "모델이 아직 로드되지 않았습니다. 첫 요청은 시간이 더 걸릴 수 있습니다.",
-      "onlineHint": "백엔드 온라인.",
-      "offlineHint": "백엔드에 연결할 수 없습니다. API URL을 확인하거나 서버가 실행 중인지 확인하세요.",
+      "onlineHint": "온라인",
+      "offlineHint": "백엔드에 연결할 수 없습니다. API URL과 서버를 확인하세요.",
       "resetToDefault": "기본값으로 재설정",
       "useFallback": "폴백 서버",
-      "autoFallback": "자동 폴백"
+      "autoFallback": "자동 폴백",
+      "sectionTitle": "백엔드",
+      "gated": "승인 필요",
+      "coldStart": "미로드",
+      "offline": "오프라인"
     },
     "categories": {
       "general": "일반",
@@ -110,49 +101,19 @@
       "meta": "메타",
       "rating": "등급"
     },
-    "maxTags": "최대 태그 수 (0 = 무제한)",
+    "maxTags": "최대 태그 수",
     "whitelist": "태그 화이트리스트",
     "whitelistPlaceholder": "예: masterpiece, best quality",
     "blacklist": "태그 블랙리스트",
-    "blacklistPlaceholder": "예: watermark, signature"
+    "blacklistPlaceholder": "예: watermark, signature",
+    "unlimited": "무제한"
   },
   "errors": {
-    "taggerRequired": "태거 기본 URL이 필요합니다. 백엔드 설정에서 구성해 주세요.",
+    "taggerRequired": "설정에서 API URL을 입력하세요.",
     "taggerError": "태거 오류: {{status}} {{statusText}}",
     "batchTaggerError": "일괄 태거 오류: {{status}} {{statusText}}",
     "kaloscopeError": "Kaloscope 오류: {{status}} {{statusText}}",
-    "unknown": "알 수 없는 오류가 발생했습니다"
-  },
-  "info": {
-    "title": "Farterrogator란?",
-    "description": "<strong>Farterrogator</strong>는 빠른 로컬 Booru 스타일 이미지 태거입니다. WD EVA 02 계열 및 일러스트 중심 모델로 이미지를 분석하여 데이터셋 제작과 프롬프트 엔지니어링을 위한 Danbooru 호환 태그를 추출합니다.",
-    "features": {
-      "models": {
-        "title": "다양한 태거 모델",
-        "description": "<strong>WD SwinV2</strong>, <strong>WD EVA02</strong>, <strong>AnimeTimm</strong>, <strong>Camie</strong> 모델 중에서 선택할 수 있으며, Kaloscope 작가 스타일 유사도도 제공합니다."
-      },
-      "naiReady": {
-        "title": "NAI Ready 임베딩",
-        "description": "생성된 태그를 PNG 메타데이터에 자동으로 임베딩합니다. 결과 이미지는 \"NAI Ready\"로, NovelAI에 드래그하기만 하면 프롬프트가 자동 입력됩니다."
-      },
-      "privacy": {
-        "title": "개인정보 보호 및 성능",
-        "description": "모든 추론은 구성된 백엔드(gpu.garden 또는 로컬)에서 실행됩니다. 클라우드 API 키가 필요하지 않습니다."
-      },
-      "gpuGarden": {
-        "title": "GPU Garden 통합",
-        "description": "자동 CORS 프록시 라우팅으로 gpu.garden 인프라에 최적화되어 있습니다."
-      }
-    },
-    "howTo": {
-      "title": "사용 방법",
-      "step1": "이미지를 업로드하거나 캔버스에 드래그 앤 드롭하세요.",
-      "step2": "태거 모델을 선택하세요. 목록은 백엔드에서 불러옵니다.",
-      "step3": "신뢰도 임계값을 조정하여 태그를 필터링하세요.",
-      "step4": "<strong>분석 시작</strong>을 클릭하세요.",
-      "step5": "태그를 복사하거나 <strong>NAI Ready</strong> PNG를 다운로드하세요."
-    },
-    "madeBy": "제작:"
+    "unknown": "요청 실패"
   },
   "theme": {
     "label": "테마 선택",

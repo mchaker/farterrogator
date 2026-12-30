@@ -17,14 +17,16 @@ export const Header: React.FC<HeaderProps> = ({ theme, setTheme }) => {
     <Navbar
       transparent
       className="top-0 sticky backdrop-blur-md"
-      innerClassName="overflow-visible!"
       bgClassName="bg-md-light-surface-2/80 dark:bg-md-dark-surface-2/80"
       left={
         <div className="flex items-center gap-2.5 pl-2">
           <img
             src="/favicon.webp"
             alt={t("app.logoAlt")}
-            className="w-8 h-8 object-contain drop-shadow-sm"
+            width={32}
+            height={32}
+            decoding="async"
+            className="w-8 h-8 object-contain drop-shadow-sm shrink-0"
           />
           <h1 className="text-lg font-bold leading-tight tracking-tight text-md-light-on-surface dark:text-md-dark-on-surface">
             {t("app.title").substring(0, 4)}

@@ -1,52 +1,40 @@
 {
   "app": {
     "title": "Farterrogator",
-    "subtitle": "ИИ-анализатор изображений",
     "copyright": "Farterrogator © {{year}} Fartcore. Все права защищены. Модели не являются собственностью Fartcore и предоставляются бесплатно.",
     "logoAlt": "Логотип Farterrogator",
-    "modelsNotice": "Новое: теперь доступно несколько моделей теггера! Выберите одну в настройках.",
     "madeBy": "сделано <mooshieblob>mooshieblob</mooshieblob> и <ashtaka>ashtaka</ashtaka>"
   },
   "common": {
-    "close": "Закрыть",
     "changeLanguage": "Сменить язык",
     "languageSelection": "Выбор языка"
   },
-  "header": {
-    "whatIsThis": "Что это?",
-    "poweredBy": "Модель: {{model}}",
-    "nothingYet": "Нет"
-  },
   "upload": {
     "inputImage": "Входное изображение",
-    "dragDrop": "Перетащите изображение сюда или нажмите для выбора",
+    "dragDrop": "Перетащите изображения или нажмите для выбора",
     "dropHere": "Отпустите файлы здесь",
-    "supports": "Поддерживаются PNG, JPG, WEBP, GIF",
-    "supportsArchives": "(+ ZIP, TAR)",
     "clear": "Убрать изображение",
     "interrogate": "Анализировать",
     "previewAlt": "Предпросмотр загруженного изображения",
     "filesSelected": "Выбрано файлов: {{num}}",
-    "batchReady": "Готово к пакетной обработке"
+    "formats": "PNG · JPG · WEBP · GIF · ZIP · TAR"
   },
   "results": {
     "title": "Результат анализа",
-    "ready": "Готово к анализу",
-    "readySub": "Загрузите изображение, чтобы начать тегирование",
+    "ready": "Перетащите изображение для тегирования",
     "failed": "Ошибка анализа",
-    "troubleshoot": "Устранение неполадок:",
-    "troubleshootTagger": "Убедитесь, что теггер доступен по адресу {{endpoint}}",
+    "troubleshootTagger": "Проверьте доступность {{endpoint}}.",
     "processing": "Обработка...",
     "analyzing": "Анализ...",
     "technicalTags": "Теги",
-    "noTags": "При текущем пороге теги не найдены.",
+    "noTags": "Нет тегов выше порога",
     "copyAll": "Копировать всё",
-    "copied": "Скопировано!",
+    "copied": "Скопировано",
     "copiedItem": "Скопировано: {{item}}",
     "naiReady": "NAI Ready",
     "downloadNai": "Скачать со встроенными тегами",
-    "tagsCopied": "Все теги скопированы в буфер обмена!",
-    "embedFailed": "Не удалось создать изображение NAI Ready.",
+    "tagsCopied": "Теги скопированы",
+    "embedFailed": "Не удалось встроить теги в PNG.",
     "score": "Оценка",
     "batchResults": "Результаты пакетной обработки",
     "artistSimilarity": "Сходство с художниками",
@@ -57,7 +45,8 @@
     "openArtistOnDanbooru": "Открыть {{artist}} на Danbooru",
     "useSafebooru": "Использовать Safebooru",
     "openOnSafebooru": "Открыть на Safebooru",
-    "openArtistOnSafebooru": "Открыть {{artist}} на Safebooru"
+    "openArtistOnSafebooru": "Открыть {{artist}} на Safebooru",
+    "copyTags": "Копировать теги"
   },
   "status": {
     "starting": "Запуск...",
@@ -65,7 +54,6 @@
     "done": "Готово"
   },
   "settings": {
-    "title": "Настройки",
     "thresholds": "Пороги",
     "outputSettings": "Вывод",
     "topK": "Топ-K тегов",
@@ -82,7 +70,6 @@
     "backend": {
       "model": "Модель теггера",
       "baseUrl": "API URL",
-      "baseUrlHint": "URL API-эндпоинта, напр. https://localtagger.gpu.garden или http://localhost:8000",
       "families": {
         "pixai": "PixAI",
         "wdtagger": "Семейство WD",
@@ -95,12 +82,16 @@
         "pixai-v1.0-bf16": "Версия PixAI v1.0 со смешанной точностью BF16 и классификационной головой FP32"
       },
       "gatedHint": "Требуется токен Hugging Face на сервере.",
-      "warmupHint": "Модель ещё не загружена — первый запрос может занять больше времени.",
-      "onlineHint": "Бэкенд в сети.",
-      "offlineHint": "Бэкенд недоступен. Проверьте URL API или работает ли сервер.",
+      "warmupHint": "Модель ещё не загружена. Первый запрос может занять больше времени.",
+      "onlineHint": "В сети",
+      "offlineHint": "Нет связи с бэкендом. Проверьте URL API и сервер.",
       "resetToDefault": "Сбросить по умолчанию",
       "useFallback": "Резервный сервер",
-      "autoFallback": "Автоматический резервный сервер"
+      "autoFallback": "Автоматический резервный сервер",
+      "sectionTitle": "Бэкенд",
+      "gated": "Ограничена",
+      "coldStart": "Не загружена",
+      "offline": "Не в сети"
     },
     "categories": {
       "general": "Общие",
@@ -110,49 +101,19 @@
       "meta": "Мета",
       "rating": "Рейтинг"
     },
-    "maxTags": "Макс. тегов (0 = без ограничений)",
+    "maxTags": "Макс. тегов",
     "whitelist": "Белый список тегов",
     "whitelistPlaceholder": "напр. masterpiece, best quality",
     "blacklist": "Чёрный список тегов",
-    "blacklistPlaceholder": "напр. watermark, signature"
+    "blacklistPlaceholder": "напр. watermark, signature",
+    "unlimited": "Без ограничений"
   },
   "errors": {
-    "taggerRequired": "Требуется базовый URL теггера. Настройте его в параметрах бэкенда.",
+    "taggerRequired": "Укажите URL API в настройках.",
     "taggerError": "Ошибка теггера: {{status}} {{statusText}}",
     "batchTaggerError": "Ошибка пакетного теггера: {{status}} {{statusText}}",
     "kaloscopeError": "Ошибка Kaloscope: {{status}} {{statusText}}",
-    "unknown": "Произошла неизвестная ошибка"
-  },
-  "info": {
-    "title": "Что такое Farterrogator?",
-    "description": "<strong>Farterrogator</strong> — это быстрый локальный теггер изображений в стиле Booru. Он анализирует изображения с помощью моделей семейства WD EVA 02 и моделей, ориентированных на иллюстрации, извлекая совместимые с Danbooru теги для создания датасетов и инженерии промптов.",
-    "features": {
-      "models": {
-        "title": "Несколько моделей теггера",
-        "description": "Выбирайте между моделями <strong>WD SwinV2</strong>, <strong>WD EVA02</strong>, <strong>AnimeTimm</strong> и <strong>Camie</strong> — плюс определение сходства стиля художника Kaloscope."
-      },
-      "naiReady": {
-        "title": "Встраивание NAI Ready",
-        "description": "Автоматически встраивает сгенерированные теги в метаданные PNG. Полученные изображения «NAI Ready» — просто перетащите их в NovelAI, и промпты заполнятся автоматически."
-      },
-      "privacy": {
-        "title": "Конфиденциальность и производительность",
-        "description": "Вся инференция выполняется на настроенном бэкенде (gpu.garden или локально). Облачные API-ключи не требуются."
-      },
-      "gpuGarden": {
-        "title": "Интеграция с GPU Garden",
-        "description": "Оптимизировано для инфраструктуры gpu.garden с автоматической маршрутизацией CORS-прокси."
-      }
-    },
-    "howTo": {
-      "title": "Как пользоваться",
-      "step1": "Загрузите изображение или перетащите его на холст.",
-      "step2": "Выберите модель теггера — список загружается с бэкенда.",
-      "step3": "Настройте пороги уверенности для фильтрации тегов.",
-      "step4": "Нажмите <strong>Анализировать</strong>.",
-      "step5": "Скопируйте теги или скачайте PNG <strong>NAI Ready</strong>."
-    },
-    "madeBy": "Сделано"
+    "unknown": "Ошибка запроса"
   },
   "theme": {
     "label": "Выбор темы",

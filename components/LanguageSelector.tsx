@@ -1,26 +1,73 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Button, List, ListItem } from "konsta/react";
 import { Languages, Check } from "lucide-react";
 
+interface MenuPosition {
+  top: number;
+  right: number;
+  maxHeight: number;
+}
+
 export const LanguageSelector: React.FC = () => {
   const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [menuPos, setMenuPos] = useState<MenuPosition | null>(null);
+  const triggerWrapRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!isOpen) {
+      setMenuPos(null);
+      return;
+    }
+
+    const updatePosition = () => {
+      const triggerEl = triggerWrapRef.current;
+      if (!triggerEl) return;
+      const rect = triggerEl.getBoundingClientRect();
+      const top = Math.max(8, rect.bottom + 8);
+      const right = Math.max(8, window.innerWidth - rect.right);
+      const maxHeight = Math.max(160, window.innerHeight - top - 16);
+      setMenuPos({ top, right, maxHeight });
+    };
+
+    updatePosition();
+  }, [isOpen]);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+    if (!isOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
       if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
+        (target && triggerWrapRef.current?.contains(target)) ||
+        (target && menuRef.current?.contains(target))
       ) {
+        return;
+      }
+      setIsOpen(false);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
         setIsOpen(false);
+        triggerWrapRef.current?.querySelector("button")?.focus();
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    const handleResize = () => setIsOpen(false);
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [isOpen]);
 
   const changeLanguage = (lng: string) => {
     i18n.changeLanguage(lng);
@@ -92,11 +139,11 @@ export const LanguageSelector: React.FC = () => {
   };
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div ref={triggerWrapRef}>
       <Button
         clear
         rounded
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => setIsOpen((prev) => !prev)}
         className={`flex items-center gap-2 px-3 py-1.5 text-sm font-medium uppercase ${
           isOpen
             ? "bg-md-light-primary/10 dark:bg-md-dark-primary/10 text-md-light-primary dark:text-md-dark-primary"
@@ -104,36 +151,45 @@ export const LanguageSelector: React.FC = () => {
         }`}
         title={t("common.changeLanguage")}
         aria-label={t("common.changeLanguage")}
-        aria-haspopup="true"
+        aria-haspopup="menu"
         aria-expanded={isOpen}
       >
         <Languages className="w-4 h-4" aria-hidden="true" />
         {displayLang}
       </Button>
 
-      {isOpen && (
-        <div
-          className="absolute right-0 top-full mt-2 w-44 rounded-xl overflow-hidden z-50 shadow-lg shadow-black/10 dark:shadow-black/30 bg-md-light-surface-2 dark:bg-md-dark-surface-2 animate-in fade-in zoom-in-95 duration-100"
-          role="menu"
-          aria-orientation="vertical"
-          aria-label={t("common.languageSelection")}
-        >
-          <List className="my-0!" dividers={false}>
-            {pinned.map(renderLang)}
-            {rest.map((lang, i) => (
-              <React.Fragment key={lang.code}>
-                {i === 0 && (
-                  <li
-                    className="h-px bg-stone-200 dark:bg-stone-700 my-1"
-                    role="separator"
-                  />
-                )}
-                {renderLang(lang)}
-              </React.Fragment>
-            ))}
-          </List>
-        </div>
-      )}
+      {isOpen &&
+        createPortal(
+          <div
+            ref={menuRef}
+            style={{
+              top: menuPos?.top ?? 0,
+              right: menuPos?.right ?? 8,
+              maxHeight: menuPos?.maxHeight ?? 360,
+              visibility: menuPos ? "visible" : "hidden",
+            }}
+            className="fixed w-44 rounded-xl overflow-y-auto z-50 shadow-lg shadow-black/10 dark:shadow-black/30 bg-md-light-surface-2 dark:bg-md-dark-surface-2"
+            role="menu"
+            aria-orientation="vertical"
+            aria-label={t("common.languageSelection")}
+          >
+            <List className="my-0!" dividers={false}>
+              {pinned.map(renderLang)}
+              {rest.map((lang, i) => (
+                <React.Fragment key={lang.code}>
+                  {i === 0 && (
+                    <li
+                      className="h-px bg-stone-200 dark:bg-stone-700 my-1"
+                      role="separator"
+                    />
+                  )}
+                  {renderLang(lang)}
+                </React.Fragment>
+              ))}
+            </List>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };

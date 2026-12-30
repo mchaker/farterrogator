@@ -1,52 +1,40 @@
 {
   "app": {
     "title": "Farterrogator",
-    "subtitle": "AI इमेज एनालाइज़र",
     "copyright": "Farterrogator © {{year}} Fartcore. सर्वाधिकार सुरक्षित। मॉडल Fartcore की संपत्ति नहीं हैं और निःशुल्क प्रदान किए जाते हैं।",
     "logoAlt": "Farterrogator लोगो",
-    "modelsNotice": "नया: अब कई टैगर मॉडल उपलब्ध हैं! सेटिंग्स में से कोई एक चुनें।",
     "madeBy": "<mooshieblob>mooshieblob</mooshieblob> और <ashtaka>ashtaka</ashtaka> द्वारा निर्मित"
   },
   "common": {
-    "close": "बंद करें",
     "changeLanguage": "भाषा बदलें",
     "languageSelection": "भाषा चयन"
   },
-  "header": {
-    "whatIsThis": "यह क्या है?",
-    "poweredBy": "मॉडल: {{model}}",
-    "nothingYet": "कोई नहीं"
-  },
   "upload": {
     "inputImage": "इनपुट इमेज",
-    "dragDrop": "इमेज को यहाँ खींचकर छोड़ें, या चुनने के लिए क्लिक करें",
+    "dragDrop": "इमेज यहाँ छोड़ें या चुनने के लिए क्लिक करें",
     "dropHere": "फ़ाइलें यहाँ छोड़ें",
-    "supports": "PNG, JPG, WEBP, GIF समर्थित",
-    "supportsArchives": "(+ ZIP, TAR)",
     "clear": "इमेज हटाएँ",
     "interrogate": "विश्लेषण करें",
     "previewAlt": "अपलोड की गई इमेज का पूर्वावलोकन",
     "filesSelected": "{{num}} फ़ाइलें चुनी गईं",
-    "batchReady": "बैच प्रोसेसिंग के लिए तैयार"
+    "formats": "PNG · JPG · WEBP · GIF · ZIP · TAR"
   },
   "results": {
     "title": "विश्लेषण परिणाम",
-    "ready": "विश्लेषण के लिए तैयार",
-    "readySub": "टैगिंग शुरू करने के लिए एक इमेज अपलोड करें",
+    "ready": "टैग करने के लिए इमेज छोड़ें",
     "failed": "विश्लेषण विफल",
-    "troubleshoot": "समस्या निवारण:",
-    "troubleshootTagger": "सुनिश्चित करें कि टैगर {{endpoint}} पर उपलब्ध है",
+    "troubleshootTagger": "जाँचें कि {{endpoint}} उपलब्ध है।",
     "processing": "प्रोसेस हो रहा है...",
     "analyzing": "विश्लेषण हो रहा है...",
     "technicalTags": "टैग",
-    "noTags": "वर्तमान थ्रेशोल्ड पर कोई टैग नहीं मिला।",
+    "noTags": "वर्तमान थ्रेशोल्ड से ऊपर कोई टैग नहीं",
     "copyAll": "सभी कॉपी करें",
-    "copied": "कॉपी हो गया!",
+    "copied": "कॉपी हो गया",
     "copiedItem": "कॉपी किया गया: {{item}}",
     "naiReady": "NAI Ready",
     "downloadNai": "टैग सहित डाउनलोड करें",
-    "tagsCopied": "सभी टैग क्लिपबोर्ड पर कॉपी हो गए!",
-    "embedFailed": "NAI Ready इमेज बनाने में विफल।",
+    "tagsCopied": "टैग कॉपी हो गए",
+    "embedFailed": "PNG में टैग एम्बेड नहीं हो सके।",
     "score": "स्कोर",
     "batchResults": "बैच परिणाम",
     "artistSimilarity": "कलाकार समानता",
@@ -57,7 +45,8 @@
     "openArtistOnDanbooru": "{{artist}} को Danbooru पर खोलें",
     "useSafebooru": "Safebooru का उपयोग करें",
     "openOnSafebooru": "Safebooru पर खोलें",
-    "openArtistOnSafebooru": "{{artist}} को Safebooru पर खोलें"
+    "openArtistOnSafebooru": "{{artist}} को Safebooru पर खोलें",
+    "copyTags": "टैग कॉपी करें"
   },
   "status": {
     "starting": "शुरू हो रहा है...",
@@ -65,7 +54,6 @@
     "done": "पूर्ण"
   },
   "settings": {
-    "title": "सेटिंग्स",
     "thresholds": "थ्रेशोल्ड",
     "outputSettings": "आउटपुट",
     "topK": "शीर्ष K टैग",
@@ -82,7 +70,6 @@
     "backend": {
       "model": "टैगर मॉडल",
       "baseUrl": "API URL",
-      "baseUrlHint": "API एंडपॉइंट URL, जैसे https://localtagger.gpu.garden या http://localhost:8000",
       "families": {
         "pixai": "PixAI",
         "wdtagger": "WD परिवार",
@@ -95,12 +82,16 @@
         "pixai-v1.0-bf16": "PixAI v1.0 का मिश्रित BF16 संस्करण, जिसमें वर्गीकरण हेड FP32 में है"
       },
       "gatedHint": "सर्वर पर Hugging Face टोकन आवश्यक है।",
-      "warmupHint": "मॉडल अभी लोड नहीं हुआ है — पहली रिक्वेस्ट में अधिक समय लग सकता है।",
-      "onlineHint": "बैकएंड ऑनलाइन है।",
-      "offlineHint": "बैकएंड तक नहीं पहुँचा जा सका। API URL जाँचें या सुनिश्चित करें कि सर्वर चल रहा है।",
+      "warmupHint": "मॉडल अभी लोड नहीं हुआ है। पहली रिक्वेस्ट में अधिक समय लग सकता है।",
+      "onlineHint": "ऑनलाइन",
+      "offlineHint": "बैकएंड तक नहीं पहुँचा जा सका। API URL और सर्वर जाँचें।",
       "resetToDefault": "डिफ़ॉल्ट पर रीसेट करें",
       "useFallback": "बैकअप सर्वर",
-      "autoFallback": "स्वचालित बैकअप सर्वर"
+      "autoFallback": "स्वचालित बैकअप सर्वर",
+      "sectionTitle": "बैकएंड",
+      "gated": "सीमित",
+      "coldStart": "लोड नहीं है",
+      "offline": "ऑफ़लाइन"
     },
     "categories": {
       "general": "सामान्य",
@@ -110,49 +101,19 @@
       "meta": "मेटा",
       "rating": "रेटिंग"
     },
-    "maxTags": "अधिकतम टैग (0 = असीमित)",
+    "maxTags": "अधिकतम टैग",
     "whitelist": "टैग व्हाइटलिस्ट",
     "whitelistPlaceholder": "जैसे masterpiece, best quality",
     "blacklist": "टैग ब्लैकलिस्ट",
-    "blacklistPlaceholder": "जैसे watermark, signature"
+    "blacklistPlaceholder": "जैसे watermark, signature",
+    "unlimited": "असीमित"
   },
   "errors": {
-    "taggerRequired": "टैगर का बेस URL आवश्यक है। कृपया इसे बैकएंड सेटिंग्स में कॉन्फ़िगर करें।",
+    "taggerRequired": "सेटिंग्स में API URL दर्ज करें।",
     "taggerError": "टैगर त्रुटि: {{status}} {{statusText}}",
     "batchTaggerError": "बैच टैगर त्रुटि: {{status}} {{statusText}}",
     "kaloscopeError": "Kaloscope त्रुटि: {{status}} {{statusText}}",
-    "unknown": "एक अज्ञात त्रुटि हुई"
-  },
-  "info": {
-    "title": "Farterrogator क्या है?",
-    "description": "<strong>Farterrogator</strong> एक तेज़, लोकल Booru-शैली इमेज टैगर है। यह डेटासेट निर्माण और प्रॉम्प्ट इंजीनियरिंग के लिए WD EVA 02-परिवार और इलस्ट्रेशन-केंद्रित मॉडलों से इमेज का विश्लेषण करके Danbooru-संगत टैग निकालता है।",
-    "features": {
-      "models": {
-        "title": "कई टैगर मॉडल",
-        "description": "<strong>WD SwinV2</strong>, <strong>WD EVA02</strong>, <strong>AnimeTimm</strong> और <strong>Camie</strong> मॉडलों में से चुनें — साथ ही Kaloscope कलाकार शैली समानता।"
-      },
-      "naiReady": {
-        "title": "NAI Ready एम्बेडिंग",
-        "description": "जनरेट किए गए टैग स्वचालित रूप से PNG मेटाडेटा में एम्बेड होते हैं। परिणामी इमेज \"NAI Ready\" होती हैं — बस उन्हें NovelAI में खींचें और प्रॉम्प्ट अपने आप भर जाएँगे।"
-      },
-      "privacy": {
-        "title": "गोपनीयता और प्रदर्शन",
-        "description": "सारा इन्फ़रेंस कॉन्फ़िगर किए गए बैकएंड (gpu.garden या लोकल) पर चलता है। किसी क्लाउड API कुंजी की आवश्यकता नहीं।"
-      },
-      "gpuGarden": {
-        "title": "GPU Garden एकीकरण",
-        "description": "स्वचालित CORS प्रॉक्सी रूटिंग के साथ gpu.garden इन्फ्रास्ट्रक्चर के लिए अनुकूलित।"
-      }
-    },
-    "howTo": {
-      "title": "उपयोग कैसे करें",
-      "step1": "इमेज अपलोड करें या उसे कैनवास पर खींचकर छोड़ें।",
-      "step2": "टैगर मॉडल चुनें — सूची बैकएंड से लोड होती है।",
-      "step3": "टैग फ़िल्टर करने के लिए विश्वास थ्रेशोल्ड समायोजित करें।",
-      "step4": "<strong>विश्लेषण करें</strong> पर क्लिक करें।",
-      "step5": "टैग कॉपी करें, या <strong>NAI Ready</strong> PNG डाउनलोड करें।"
-    },
-    "madeBy": "निर्माता"
+    "unknown": "अनुरोध विफल"
   },
   "theme": {
     "label": "थीम चयन",

@@ -1,52 +1,40 @@
 {
   "app": {
     "title": "Farterrogator",
-    "subtitle": "Interrogador de Imágenes IA",
     "copyright": "Farterrogator © {{year}} Fartcore. Todos los derechos reservados. Los modelos no son propiedad de Fartcore y se ofrecen de forma gratuita.",
     "logoAlt": "Logotipo de Farterrogator",
-    "modelsNotice": "Novedad: ¡ya hay varios modelos de etiquetado disponibles! Elige uno en los ajustes.",
     "madeBy": "hecho por <mooshieblob>mooshieblob</mooshieblob> y <ashtaka>ashtaka</ashtaka>"
   },
   "common": {
-    "close": "Cerrar",
     "changeLanguage": "Cambiar idioma",
     "languageSelection": "Selección de idioma"
   },
-  "header": {
-    "whatIsThis": "¿Qué es esto?",
-    "poweredBy": "Modelo: {{model}}",
-    "nothingYet": "Ninguno"
-  },
   "upload": {
     "inputImage": "Imagen de entrada",
-    "dragDrop": "Arrastra y suelta una imagen aquí, o haz clic para seleccionar",
+    "dragDrop": "Suelta imágenes o haz clic para elegir",
     "dropHere": "Suelta los archivos aquí",
-    "supports": "Compatible con PNG, JPG, WEBP, GIF",
-    "supportsArchives": "(+ ZIP, TAR)",
     "clear": "Quitar imagen",
     "interrogate": "Interrogar",
     "previewAlt": "Vista previa de la imagen subida",
     "filesSelected": "{{num}} archivos seleccionados",
-    "batchReady": "Listo para procesamiento por lotes"
+    "formats": "PNG · JPG · WEBP · GIF · ZIP · TAR"
   },
   "results": {
     "title": "Resultado del análisis",
-    "ready": "Listo para interrogar",
-    "readySub": "Sube una imagen para comenzar el etiquetado",
+    "ready": "Suelta una imagen para etiquetar",
     "failed": "Análisis fallido",
-    "troubleshoot": "Solución de problemas:",
-    "troubleshootTagger": "Asegúrate de que el etiquetador sea accesible en {{endpoint}}",
+    "troubleshootTagger": "Comprueba que {{endpoint}} sea accesible.",
     "processing": "Procesando...",
     "analyzing": "Analizando...",
     "technicalTags": "Etiquetas",
-    "noTags": "No se encontraron etiquetas con el umbral actual.",
+    "noTags": "Sin etiquetas sobre el umbral",
     "copyAll": "Copiar todo",
-    "copied": "¡Copiado!",
+    "copied": "Copiado",
     "copiedItem": "Copiado: {{item}}",
     "naiReady": "NAI Ready",
     "downloadNai": "Descargar con etiquetas incrustadas",
-    "tagsCopied": "¡Todas las etiquetas copiadas al portapapeles!",
-    "embedFailed": "Error al crear la imagen NAI Ready.",
+    "tagsCopied": "Etiquetas copiadas",
+    "embedFailed": "No se pudieron incrustar las etiquetas en el PNG.",
     "score": "Puntuación",
     "batchResults": "Resultados por lotes",
     "artistSimilarity": "Similitud de artista",
@@ -57,7 +45,8 @@
     "openArtistOnDanbooru": "Abrir {{artist}} en Danbooru",
     "useSafebooru": "Usar Safebooru",
     "openOnSafebooru": "Abrir en Safebooru",
-    "openArtistOnSafebooru": "Abrir {{artist}} en Safebooru"
+    "openArtistOnSafebooru": "Abrir {{artist}} en Safebooru",
+    "copyTags": "Copiar etiquetas"
   },
   "status": {
     "starting": "Iniciando...",
@@ -65,7 +54,6 @@
     "done": "Hecho"
   },
   "settings": {
-    "title": "Ajustes",
     "thresholds": "Umbrales",
     "outputSettings": "Salida",
     "topK": "Top K etiquetas",
@@ -82,7 +70,6 @@
     "backend": {
       "model": "Modelo de etiquetado",
       "baseUrl": "URL de la API",
-      "baseUrlHint": "URL del endpoint API, p. ej. https://localtagger.gpu.garden o http://localhost:8000",
       "families": {
         "pixai": "PixAI",
         "wdtagger": "Familia WD",
@@ -95,12 +82,16 @@
         "pixai-v1.0-bf16": "Versión de PixAI v1.0 con precisión mixta BF16 y cabezal de clasificación FP32"
       },
       "gatedHint": "Requiere un token de Hugging Face en el servidor.",
-      "warmupHint": "El modelo aún no está cargado: la primera solicitud puede tardar más.",
-      "onlineHint": "Backend en línea.",
-      "offlineHint": "Backend inaccesible. Comprueba la URL de la API o que el servidor esté en ejecución.",
+      "warmupHint": "El modelo aún no está cargado. La primera solicitud puede tardar más.",
+      "onlineHint": "En línea",
+      "offlineHint": "No se puede conectar al backend. Comprueba la URL de la API y el servidor.",
       "resetToDefault": "Restablecer por defecto",
       "useFallback": "Servidor de respaldo",
-      "autoFallback": "Servidor de respaldo automático"
+      "autoFallback": "Servidor de respaldo automático",
+      "sectionTitle": "Backend",
+      "gated": "Restringido",
+      "coldStart": "Sin cargar",
+      "offline": "Sin conexión"
     },
     "categories": {
       "general": "General",
@@ -110,49 +101,19 @@
       "meta": "Meta",
       "rating": "Clasificación"
     },
-    "maxTags": "Máx. etiquetas (0 = ilimitado)",
+    "maxTags": "Máx. etiquetas",
     "whitelist": "Lista blanca de etiquetas",
     "whitelistPlaceholder": "p. ej. masterpiece, best quality",
     "blacklist": "Lista negra de etiquetas",
-    "blacklistPlaceholder": "p. ej. watermark, signature"
+    "blacklistPlaceholder": "p. ej. watermark, signature",
+    "unlimited": "Ilimitado"
   },
   "errors": {
-    "taggerRequired": "Se requiere la URL base del etiquetador. Configúrala en los ajustes del backend.",
+    "taggerRequired": "Introduce una URL de API en los ajustes.",
     "taggerError": "Error del etiquetador: {{status}} {{statusText}}",
     "batchTaggerError": "Error del etiquetador por lotes: {{status}} {{statusText}}",
     "kaloscopeError": "Error de Kaloscope: {{status}} {{statusText}}",
-    "unknown": "Ocurrió un error desconocido"
-  },
-  "info": {
-    "title": "¿Qué es Farterrogator?",
-    "description": "<strong>Farterrogator</strong> es un etiquetador de imágenes local y rápido al estilo Booru. Analiza imágenes con modelos de la familia WD EVA 02 y modelos centrados en ilustración para extraer etiquetas compatibles con Danbooru, ideales para crear datasets y diseñar prompts.",
-    "features": {
-      "models": {
-        "title": "Varios modelos de etiquetado",
-        "description": "Elige entre los modelos <strong>WD SwinV2</strong>, <strong>WD EVA02</strong>, <strong>AnimeTimm</strong> y <strong>Camie</strong>, además de la similitud de estilo de artista con Kaloscope."
-      },
-      "naiReady": {
-        "title": "Incrustación NAI Ready",
-        "description": "Incrusta automáticamente las etiquetas generadas en los metadatos PNG. Las imágenes resultantes son \"NAI Ready\": simplemente arrástralas a NovelAI para autocompletar los prompts."
-      },
-      "privacy": {
-        "title": "Privacidad y rendimiento",
-        "description": "Toda la inferencia se ejecuta en el backend configurado (gpu.garden o local). No se requieren claves de API en la nube."
-      },
-      "gpuGarden": {
-        "title": "Integración con GPU Garden",
-        "description": "Optimizado para la infraestructura de gpu.garden con enrutamiento automático del proxy CORS."
-      }
-    },
-    "howTo": {
-      "title": "Cómo usarlo",
-      "step1": "Sube una imagen o arrástrala al lienzo.",
-      "step2": "Selecciona un modelo de etiquetado: la lista se carga desde el backend.",
-      "step3": "Ajusta los umbrales de confianza para filtrar etiquetas.",
-      "step4": "Haz clic en <strong>Interrogar</strong>.",
-      "step5": "Copia las etiquetas o descarga un PNG <strong>NAI Ready</strong>."
-    },
-    "madeBy": "Hecho por"
+    "unknown": "Error en la solicitud"
   },
   "theme": {
     "label": "Selección de tema",

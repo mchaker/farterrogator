@@ -142,13 +142,12 @@ export const LanguageSelector: React.FC = () => {
     <div ref={triggerWrapRef}>
       <Button
         clear
+        inline
         rounded
+        colors={{ touchRipple: "touch-ripple-black dark:touch-ripple-white" }}
+        type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`flex items-center gap-2 px-3 py-1.5 text-sm font-medium uppercase ${
-          isOpen
-            ? "bg-md-light-primary/10 dark:bg-md-dark-primary/10 text-md-light-primary dark:text-md-dark-primary"
-            : "text-stone-600 dark:text-stone-300"
-        }`}
+        className="gap-2 uppercase bg-transparent!"
         title={t("common.changeLanguage")}
         aria-label={t("common.changeLanguage")}
         aria-haspopup="menu"

@@ -141,7 +141,7 @@ export const ModelSettings: React.FC<ModelSettingsProps> = ({
         </div>
       </div>
 
-      <List strong inset className="my-0!">
+      <List strong inset className="m-0!">
         <ListInput
           label={t("settings.backend.model")}
           type="select"
@@ -417,7 +417,7 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
       <BlockTitle className="mt-0! mb-2!">
         {t("settings.outputSettings")}
       </BlockTitle>
-      <List strong inset className="my-0!">
+      <List strong inset className="m-0!">
         <ListItem
           onClick={focusRowInput}
           innerChildren={sliderRow(
@@ -516,6 +516,9 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
           }
         />
         <ListItem
+          link={!disabled}
+          linkComponent="div"
+          chevron={false}
           className={disabled ? undefined : "cursor-pointer"}
           onClick={(e: React.MouseEvent<HTMLElement>) => {
             if (disabled) return;
@@ -628,10 +631,10 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
       </div>
 
       {/* Thresholds */}
-      <BlockTitle className="mt-6! mb-2!">
+      <BlockTitle className="mt-3! mb-2!">
         {t("settings.thresholds")}
       </BlockTitle>
-      <List strong inset className="my-0!">
+      <List strong inset className="m-0!">
         <ListItem
           label
           title={t("settings.advancedThresholds")}
@@ -691,7 +694,7 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
           ))
         )}
       </List>
-      <div className="flex items-center justify-between px-4 pt-1">
+      <div className="flex items-center justify-between gap-2 px-4 pt-1">
         <Checkbox
           checked={settings.ignoreModelThresholds}
           disabled={disabled}
@@ -709,7 +712,7 @@ export const ToleranceControl: React.FC<ToleranceControlProps> = ({
           type="button"
           onClick={resetThresholds}
           disabled={disabled}
-          className="flex items-center gap-1 text-xs text-primary dark:text-md-dark-primary hover:underline disabled:opacity-30 disabled:no-underline disabled:cursor-default transition-opacity cursor-pointer"
+          className="flex shrink-0 whitespace-nowrap items-center gap-1 text-xs text-primary dark:text-md-dark-primary hover:underline disabled:opacity-30 disabled:no-underline disabled:cursor-default transition-opacity cursor-pointer"
         >
           <RotateCcw className="w-3 h-3" aria-hidden="true" />
           {t("settings.resetValues")}

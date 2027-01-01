@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { createPortal } from "react-dom";
-import { Button, Progressbar, Checkbox } from "konsta/react";
+import { Button, Progressbar, Checkbox, Chip, Toast } from "konsta/react";
 import {
   Copy,
   Check,
@@ -70,6 +70,8 @@ const TAG_SKELETON_WIDTHS = [
 
 const ARTIST_SKELETON_WIDTHS = ["w-36", "w-28", "w-44", "w-32", "w-40"];
 
+const modelChipClass = "h-5! rounded-sm! px-1.5! text-xs! font-normal! normal-case tracking-normal bg-black/5! dark:bg-white/10! text-md-light-on-surface-variant! dark:text-md-dark-on-surface-variant!";
+
 export const Results: React.FC<ResultsProps> = ({
   result,
   settings,
@@ -95,6 +97,7 @@ export const Results: React.FC<ResultsProps> = ({
     x: number;
     y: number;
   } | null>(null);
+  const artistTouch = useRef(false);
   const previewCache = useRef<Map<string, string | null>>(new Map());
   const previewHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -121,9 +124,14 @@ export const Results: React.FC<ResultsProps> = ({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") dismiss();
     };
+    const onPointerDown = (e: PointerEvent) => {
+      if (!(e.target as Element).closest("[data-artist-trigger]")) dismiss();
+    };
+    window.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("scroll", dismiss, true);
     return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("scroll", dismiss, true);
     };
@@ -157,7 +165,8 @@ export const Results: React.FC<ResultsProps> = ({
 
   const handleArtistEnter = async (
     artistName: string,
-    e: React.MouseEvent<HTMLLIElement>,
+    e: React.MouseEvent<HTMLElement>,
+    touch = false,
   ) => {
     if (previewHideTimer.current) clearTimeout(previewHideTimer.current);
     const rect = e.currentTarget.getBoundingClientRect();
@@ -166,11 +175,13 @@ export const Results: React.FC<ResultsProps> = ({
     if (x < 8) {
       x = rect.right + 8;
     }
+    if (touch) x = (window.innerWidth - previewSize) / 2;
     x = Math.max(8, Math.min(x, window.innerWidth - previewSize - 8));
+    const touchY = rect.top >= previewSize + 16 ? rect.top - previewSize - 8 : rect.bottom + 8;
     const y = Math.max(
       8,
       Math.min(
-        rect.top + rect.height / 2 - previewSize / 2,
+        touch ? touchY : rect.top + rect.height / 2 - previewSize / 2,
         window.innerHeight - previewSize - 8,
       ),
     );
@@ -350,14 +361,15 @@ export const Results: React.FC<ResultsProps> = ({
           <h3 className="text-sm font-semibold text-md-light-on-surface dark:text-md-dark-on-surface uppercase tracking-wider flex items-center gap-2 min-w-0">
             <Hash className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{t("results.technicalTags")}</span>
-            <span className="text-xs font-normal normal-case tracking-normal text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant tabular-nums inline-flex items-center gap-1.5">
+            <span className="text-xs font-normal normal-case tracking-normal text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant min-w-0 tabular-nums inline-flex items-center gap-1.5">
               {loadingState.tags ? (
                 <Skeleton className="w-6 h-3.5" rounded="sm" />
               ) : (
                 <span>{processedTags.length}</span>
               )}
-              <span aria-hidden="true">·</span>
-              <span className="truncate">{taggerModel}</span>
+              <Chip component="span" className={modelChipClass + " min-w-0"}>
+                <span className="truncate">{taggerModel}</span>
+              </Chip>
             </span>
           </h3>
           <div className="flex gap-2 items-center shrink-0">
@@ -496,13 +508,14 @@ export const Results: React.FC<ResultsProps> = ({
       {/* Artist Similarity (Kaloscope) */}
       {(isMatchingArtists || (artistMatches && artistMatches.length > 0)) && (
         <section className="flex flex-col pt-4 border-t border-stone-200/70 dark:border-stone-700/60">
-          <div className="flex items-center justify-between gap-2 pb-2">
+          <div className="flex flex-col items-start gap-2 pb-2 sm:flex-row sm:items-center sm:justify-between">
             <h3 className="text-sm font-semibold text-md-light-on-surface dark:text-md-dark-on-surface uppercase tracking-wider flex items-center gap-2 min-w-0">
               <Palette className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{t("results.artistSimilarity")}</span>
-              <span className="text-xs font-normal normal-case tracking-normal text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant">
-                · Kaloscope 3.0
-              </span>
+              <Chip component="span" className={modelChipClass + " shrink-0"}>
+                Kaloscope 3.0
+              </Chip>
+
             </h3>
             {onUseSafebooruChange && (
               <Checkbox
@@ -548,14 +561,31 @@ export const Results: React.FC<ResultsProps> = ({
                 return (
                   <li
                     key={artist.name}
-                    onMouseEnter={(e) => handleArtistEnter(artist.name, e)}
-                    onMouseLeave={handleArtistLeave}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === "mouse") handleArtistEnter(artist.name, e);
+                    }}
+                    onPointerLeave={(e) => {
+                      if (e.pointerType === "mouse") handleArtistLeave();
+                    }}
                     className={`flex items-center rounded-xl hover:bg-md-light-surface-3 dark:hover:bg-md-dark-surface-3 transition-colors ${!isTop ? "opacity-45 hover:opacity-80" : ""}`}
                   >
                     <div
                       role="button"
                       tabIndex={0}
-                      onClick={copyArtist}
+                      data-artist-trigger
+                      onPointerDown={(e) => {
+                        artistTouch.current = e.pointerType === "touch";
+                      }}
+                      onClick={(e) => {
+                        if (artistTouch.current && e.detail !== 0) {
+                          if (artistPreview?.name !== artist.name) {
+                            handleArtistEnter(artist.name, e, true);
+                            return;
+                          }
+                          setArtistPreview(null);
+                        }
+                        copyArtist();
+                      }}
                       onKeyDown={(e) => {
                         if (
                           e.target === e.currentTarget &&
@@ -643,30 +673,29 @@ export const Results: React.FC<ResultsProps> = ({
           document.body,
         )}
 
-      {toast &&
-        createPortal(
-          <div
-            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50"
-            role={toast.tone === "error" ? "alert" : "status"}
-            aria-live={toast.tone === "error" ? "assertive" : "polite"}
-          >
-            <div className="bg-stone-950/90 dark:bg-white/90 text-white dark:text-stone-900 px-4 py-2 rounded-full shadow-lg backdrop-blur-sm flex items-center gap-2 text-sm font-medium">
+      {createPortal(
+        <Toast
+          opened={toast !== null}
+          position="center"
+          className="pointer-events-none motion-reduce:transition-none"
+          colors={{
+            textMaterial: "text-md-light-on-surface dark:text-md-dark-on-surface",
+          }}
+          role={toast?.tone === "error" ? "alert" : "status"}
+        >
+          {toast && (
+            <div className="flex items-center gap-3 text-sm">
               {toast.tone === "error" ? (
-                <AlertCircle
-                  className="w-4 h-4 text-red-400 dark:text-red-600 shrink-0"
-                  aria-hidden="true"
-                />
+                <AlertCircle className="size-5 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
               ) : (
-                <Check
-                  className="w-4 h-4 text-green-500 dark:text-green-600 shrink-0"
-                  aria-hidden="true"
-                />
+                <Check className="size-5 shrink-0 text-md-light-primary dark:text-md-dark-primary" aria-hidden="true" />
               )}
-              <span>{toast.message}</span>
+              <span className="wrap-anywhere">{toast.message}</span>
             </div>
-          </div>,
-          document.body,
-        )}
+          )}
+        </Toast>,
+        document.body,
+      )}
     </div>
   );
 };

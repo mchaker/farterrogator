@@ -383,7 +383,7 @@ const App: React.FC = () => {
       <Page className="flex flex-col min-h-screen">
         <Header theme={theme} setTheme={setTheme} />
 
-        <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 lg:p-8 gap-4 sm:gap-6 lg:gap-8 flex flex-col lg:grid lg:grid-cols-[380px_1fr] xl:grid-cols-[440px_1fr] lg:items-start pb-4">
+        <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 lg:p-8 gap-y-3 sm:gap-y-4 lg:gap-x-8 flex flex-col lg:grid lg:grid-cols-[380px_1fr] xl:grid-cols-[440px_1fr] lg:items-start pb-4">
           {/* Input Panel */}
           <div className="w-full flex flex-col gap-4 sm:gap-6 shrink-0 order-1 lg:col-start-1 lg:row-start-1">
             <div className="space-y-2">
@@ -436,16 +436,16 @@ const App: React.FC = () => {
           </div>
 
           {/* Analysis Results Panel */}
-          <div className="w-full flex-1 flex flex-col min-h-[360px] sm:min-h-[480px] lg:h-auto order-3 lg:col-start-2 lg:row-start-1 lg:row-span-3">
+          <div className="w-full flex-1 flex flex-col sm:min-h-[480px] lg:h-auto order-3 lg:col-start-2 lg:row-start-1 lg:row-span-3">
             <div className="flex items-center gap-3 mb-2 px-1">
               <h2 className="text-base sm:text-lg font-semibold text-md-light-on-surface dark:text-md-dark-on-surface">
                 {t("results.title")}
               </h2>
             </div>
 
-            <div className="flex-1 bg-md-light-surface-1 dark:bg-md-dark-surface-1 rounded-2xl p-4 sm:p-5 transition-colors duration-300 relative min-h-[360px] sm:min-h-[480px]">
+            <div className={`flex-1 bg-md-light-surface-1 dark:bg-md-dark-surface-1 rounded-2xl px-2 py-4 sm:px-3 sm:py-5 transition-colors duration-300 relative sm:min-h-[480px] ${isEmptyResults ? "min-h-[180px]" : "min-h-[360px]"}`}>
               {isEmptyResults && (
-                <div className="min-h-[320px] sm:min-h-[440px] flex flex-col items-center justify-center text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant">
+                <div className="min-h-[148px] sm:min-h-[440px] flex flex-col items-center justify-center text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant">
                   <Sparkles
                     className="w-10 h-10 mb-3 opacity-25"
                     aria-hidden="true"
@@ -624,7 +624,7 @@ const App: React.FC = () => {
           </div>
         </main>
 
-        <footer className="px-3 sm:px-5 pb-3 pt-3 border-t border-md-light-surface-2/50 dark:border-md-dark-surface-2/50 flex flex-col items-center gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 text-xs text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant">
+        <footer className="px-3 sm:px-5 pb-3 pt-3 flex flex-col items-center gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 text-xs text-md-light-on-surface-variant dark:text-md-dark-on-surface-variant">
           <a
             href="https://gpu.garden"
             target="_blank"

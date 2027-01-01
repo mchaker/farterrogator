@@ -16,10 +16,10 @@ export const Header: React.FC<HeaderProps> = ({ theme, setTheme }) => {
   return (
     <Navbar
       transparent
-      className="top-0 sticky backdrop-blur-md"
+      className="relative! backdrop-blur-md"
       bgClassName="bg-md-light-surface-2/80 dark:bg-md-dark-surface-2/80"
       left={
-        <div className="flex items-center gap-2.5 pl-2">
+        <div className="flex items-center gap-1 pl-2">
           <img
             src="/favicon.webp"
             alt={t("app.logoAlt")}

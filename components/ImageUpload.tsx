@@ -261,7 +261,12 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 
   if (selectedFiles.length > 0) {
     return (
-      <div className="relative group w-full h-[360px] sm:h-[400px] bg-md-light-surface-1 dark:bg-md-dark-surface-1 rounded-2xl overflow-hidden flex items-center justify-center transition-colors duration-300 shadow-sm">
+      <div
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        className={`relative group w-full h-[240px] sm:h-[400px] bg-md-light-surface-1 dark:bg-md-dark-surface-1 rounded-2xl overflow-hidden flex items-center justify-center transition-colors duration-300 shadow-sm ${isDragging ? "ring-2 ring-primary dark:ring-md-dark-primary" : ""}`}
+      >
         {selectedFiles.length === 1 && previewUrl ? (
           <img
             src={previewUrl}
@@ -311,7 +316,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
   return (
     <div
       className={`
-        relative w-full h-[360px] sm:h-[400px] rounded-2xl border-2 border-dashed transition-all duration-200 flex flex-col items-center justify-center gap-4
+        relative w-full h-[240px] sm:h-[400px] rounded-2xl border-2 border-dashed transition-all duration-200 flex flex-col items-center justify-center gap-4
         ${
           isDragging
             ? "border-md-light-primary dark:border-md-dark-primary bg-md-light-primary-container/40 dark:bg-md-dark-primary-container/30"

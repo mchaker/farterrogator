@@ -653,14 +653,6 @@ const App: React.FC = () => {
             <Trans
               i18nKey="app.madeBy"
               components={{
-                mooshieblob: (
-                  <a
-                    href="https://mooshieblob.com/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-md-light-primary dark:hover:text-md-dark-primary transition-colors"
-                  />
-                ),
                 ashtaka: (
                   <a
                     href="https://github.com/AshtakaOOf"

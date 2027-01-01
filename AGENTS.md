@@ -120,7 +120,6 @@ All locale files must maintain **identical key sets** (verified by `pnpm check-l
   <Trans
     i18nKey="app.madeBy"
     components={{
-      mooshieblob: <a href="https://mooshieblob.com/" />,
       ashtaka: <a href="https://github.com/AshtakaOOf" />,
     }}
   />
